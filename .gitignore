@@ -1,0 +1,20 @@
+# Local course documents and planning notes.
+/project_pdf/
+/PLAN.md
+
+# Dependencies, generated files and local settings.
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# KNIME runtime metadata; keep source data and .knwf exports.
+.metadata/
+.knimeLock
+.savedWithData
