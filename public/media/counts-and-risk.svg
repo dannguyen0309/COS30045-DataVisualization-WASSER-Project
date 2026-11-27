@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+ <rect width="640" height="430" fill="#edf1f9"/>
+ <g font-family="sans-serif" fill="#131b27" text-anchor="middle">
+  <text x="320" y="46" font-size="25" font-weight="700">What does a count tell us?</text>
+  <rect x="50" y="76" width="540" height="86" rx="8" fill="#fff"/>
+  <text x="320" y="111" font-size="21" font-weight="600">Recorded hospitalisations</text>
+  <text x="320" y="139" font-size="18">Episodes of care, not unique people or crashes</text>
+  <path d="M320 174v32m-8-8 8 8 8-8" fill="none" stroke="#3454d1" stroke-width="3"/>
+  <rect x="50" y="220" width="540" height="86" rx="8" fill="#fff"/>
+  <text x="320" y="255" font-size="21" font-weight="600">A risk comparison needs a denominator</text>
+  <text x="320" y="283" font-size="18">Population or travel exposure, matched to the data</text>
+  <text x="320" y="354" font-size="20" font-weight="600">These charts describe counts and group shares.</text>
+  <text x="320" y="384" font-size="18">They do not estimate individual injury risk.</text>
+ </g>
+</svg>

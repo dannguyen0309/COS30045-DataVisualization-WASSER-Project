@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+ <rect width="640" height="430" fill="#edf1f9"/>
+ <g font-family="sans-serif" fill="#131b27" text-anchor="middle">
+  <text x="320" y="46" font-size="25" font-weight="700">When recording rules change</text>
+  <rect x="40" y="84" width="270" height="116" rx="8" fill="#fff"/>
+  <rect x="330" y="84" width="270" height="116" rx="8" fill="#fff"/>
+  <text x="175" y="123" font-size="24" font-weight="700">Victoria</text>
+  <text x="175" y="159" font-size="21">July 2012</text>
+  <text x="465" y="123" font-size="24" font-weight="700">New South Wales</text>
+  <text x="465" y="159" font-size="21">June 2017</text>
+  <path d="M175 215v25h290v-25M320 240v32m-8-8 8 8 8-8" fill="none" stroke="#3454d1" stroke-width="3"/>
+  <text x="320" y="314" font-size="22" font-weight="600">The admission inclusion rules changed.</text>
+  <text x="320" y="350" font-size="19">A change in the count may partly reflect recording.</text>
+  <text x="320" y="384" font-size="18">The contribution is not quantified by this project.</text>
+ </g>
+</svg>

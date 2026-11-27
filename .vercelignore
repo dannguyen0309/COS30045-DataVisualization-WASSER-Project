@@ -1,0 +1,27 @@
+# Local preparation and dependencies never belong in deployment inputs.
+.*
+/node_modules/
+/dist/
+/requirements/
+/scripts/
+/test/
+/data/
+/knime/
+/specs/
+/standup-1/
+*.md
+
+# Historical assets retained locally, not used by the website.
+src/geography.js
+public/data/v11/
+public/data/analysis-v11.json
+public/data/national.json
+public/data/australia.geojson
+public/data/evidence.json
+public/data/manifest.json
+**/.env
+**/.env.*
+**/credentials*
+**/*secret*
+**/*.pem
+**/*.key

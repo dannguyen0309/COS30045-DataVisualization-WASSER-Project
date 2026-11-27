@@ -1,0 +1,2 @@
+# Preserve native export bytes for KNIME/website hash reconciliation on Windows.
+/public/data/** -text
