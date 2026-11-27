@@ -1,0 +1,24 @@
+{
+  "name": "wasser-road-injury-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "d3": "^7.9.0",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "engines": {
+    "node": ">=22.20.0 <23"
+  }
+}

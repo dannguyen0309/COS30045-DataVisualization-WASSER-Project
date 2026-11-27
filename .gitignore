@@ -1,20 +1,81 @@
-# Local course documents and planning notes.
-/project_pdf/
-/PLAN.md
+# Distribution allowlist. Everything else stays local, including preparation,
+# raw data, evidence, tests, old workflows, dependencies and credentials.
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/index.html
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/vercel.json
+!/.vercelignore
 
-# Dependencies, generated files and local settings.
-node_modules/
-dist/
-.vercel/
-.env
-.env.*
-!.env.example
-__pycache__/
-*.pyc
-.DS_Store
-Thumbs.db
+!/src/
+/src/**
+!/src/**/
+!/src/**/*.js
+!/src/**/*.css
+# Historical Australia orientation helper is only used by local v1.1 tests.
+/src/geography.js
 
-# KNIME runtime metadata; keep source data and .knwf exports.
-.metadata/
-.knimeLock
-.savedWithData
+!/api/
+/api/**
+!/api/**/
+!/api/**/*.js
+
+# Only browser-ready data and native CSV downloads, not raw sources.
+!/public/
+/public/*
+!/public/data/
+/public/data/**
+!/public/data/**/
+!/public/data/**/*.json
+!/public/data/**/*.geojson
+!/public/data/**/*.csv
+!/public/fonts/
+/public/fonts/*
+!/public/fonts/*.ttf
+!/public/fonts/*-OFL.txt
+!/public/media/
+/public/media/*
+!/public/media/car-blue.png
+!/public/media/car-silver.png
+!/public/media/credits.json
+!/public/media/cycling-melbourne-2012.jpg
+!/public/media/australian-countryside-2017.jpg
+!/public/media/adelaide-speed-advisory.jpg
+!/public/media/counts-and-risk.svg
+!/public/media/recording-changes.svg
+!/public/media/victoria-melbourne-street-2017.jpg
+!/public/media/melbourne-lockdown-2020.jpg
+!/public/media/queensland-trauma-2019-2022.png
+# v1.1 assets are retained locally for historical checks, not shipped by v1.2.
+/public/data/v11/
+/public/data/analysis-v11.json
+/public/data/national.json
+/public/data/australia.geojson
+/public/data/evidence.json
+/public/data/manifest.json
+
+# One stable submission path. Historical archives remain local.
+!/knime/
+/knime/*
+!/knime/final/
+/knime/final/*
+!/knime/final/Group_WASSER.knwf
+
+# Apply these exclusions even inside an allowed source/data directory.
+**/node_modules/
+**/.env
+**/.env.*
+**/.cache/
+**/.local/
+**/.git/
+**/credentials*
+**/*secret*
+**/*.pem
+**/*.key
+**/.DS_Store
+**/Thumbs.db

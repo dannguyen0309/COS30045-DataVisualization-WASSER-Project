@@ -1,0 +1,121 @@
+{
+  "assets": [
+    {
+      "file": "car-blue.png",
+      "kind": "AI-generated cartoon vehicle sprite",
+      "tool": "built-in ImageGen",
+      "createdAt": "2026-11-25",
+      "sha256": "383fca05366eebaa296144e5eb16ab2600e8e118426563025e36ca198b4adb1f",
+      "notEvidence": true,
+      "promptSummary": "Exact overhead cartoon car, rounded body, navy outlines, simplified two-tone shading, transparent alpha; silver variant changes body colour only."
+    },
+    {
+      "file": "car-silver.png",
+      "kind": "AI-generated cartoon vehicle sprite",
+      "tool": "built-in ImageGen",
+      "createdAt": "2026-11-25",
+      "sha256": "fef2199f6a5f875801f1cb73f640a62f8d955dc171446367d3bd34472c532431",
+      "notEvidence": true,
+      "promptSummary": "Exact overhead cartoon car, rounded body, navy outlines, simplified two-tone shading, transparent alpha; silver variant changes body colour only."
+    },
+    {
+      "file": "melbourne-lockdown-2020.jpg",
+      "kind": "Historical photograph",
+      "creator": "Philip Mallis",
+      "source": "https://commons.wikimedia.org/wiki/File:Empty_Bourke_Street_Mall_on_a_Friday_night_during_COVID-19_lockdown,_Melbourne_(50515989772).jpg",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "capturedAt": "2020-10-22",
+      "changes": "960px publisher thumbnail; no crop or colour edits.",
+      "scope": "Bourke Street Mall, Melbourne; October 2020 context, not April national evidence.",
+      "accessedAt": "2026-11-26",
+      "sha256": "169ef18c17eb87b7e42e698374adc228df0263afd12b536436b01c5362b93f92"
+    },
+    {
+      "file": "queensland-trauma-2019-2022.png",
+      "kind": "Original published research figure",
+      "creator": "State of Queensland (Metro North Hospital and Health Service), Jamieson Trauma Institute",
+      "source": "https://metronorth.health.qld.gov.au/jamieson-trauma-institute/qti/qti-0624",
+      "licence": "CC BY-ND 4.0",
+      "licenceUrl": "https://metronorth.health.qld.gov.au/copyright",
+      "changes": "Screenshot of complete original website figure #fusion-chart-1, including title, axes and legend; no graphical edits. No logos reproduced.",
+      "scope": "Queensland public acute hospital episodes, 2019-2022; separate measure from BITRE; report July 2023.",
+      "accessedAt": "2026-11-26",
+      "sha256": "8812ab2c7db0ca3c5289cefbc961c0f070ec7fa6c502cc37774adc29aacaf0f7"
+    },
+    {
+      "file": "victoria-melbourne-street-2017.jpg",
+      "kind": "Illustrative historical street photograph",
+      "creator": "Qianzhang08557",
+      "source": "https://commons.wikimedia.org/wiki/File:Melbourne_city_street.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "capturedAt": "2017-08-02",
+      "accessedAt": "2026-11-26",
+      "changes": "960px publisher thumbnail; no crop or colour edits.",
+      "scope": "Melbourne urban road environment only; not a recorded crash, selected filter result or risk evidence.",
+      "sha256": "0c2f4a2dee72e2e74f2b2f6761186a37868dfa6ce5e4034779cc52071bd27d62"
+    },
+    {
+      "file": "cycling-melbourne-2012.jpg",
+      "kind": "Illustrative historical photograph",
+      "creator": "Savio Sebastian / Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Cycling_in_Melbourne_2012.jpg",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "accessedAt": "2026-11-26",
+      "changes": "Publisher thumbnail; no crop or colour edits.",
+      "scope": "Melbourne, March 2012. Road-user illustration only; this is not a lockdown photograph or evidence of a change in cycling injuries.",
+      "sha256": "566662dd890820d36758fd89dffbfad4a08aac878ae0fbd9440f323f732627fe"
+    },
+    {
+      "file": "australian-countryside-2017.jpg",
+      "kind": "Illustrative historical photograph",
+      "creator": "Ramneet007 / Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Australian_Countryside.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "accessedAt": "2026-11-26",
+      "changes": "Publisher thumbnail; no crop or colour edits.",
+      "scope": "New South Wales, July 2017. Geographic illustration only; the photograph does not establish an ABS remoteness category or represent First Nations communities.",
+      "sha256": "e5ac94970f9580ce617efa20034cb5a0403b287485eaec04efc299cb1e2e3c17"
+    },
+    {
+      "file": "adelaide-speed-advisory.jpg",
+      "kind": "Illustrative historical photograph",
+      "creator": "Alex Sims / Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Australian_Speed_Advisory_Sign.jpg",
+      "licence": "CC BY-SA 2.5",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "accessedAt": "2026-11-26",
+      "changes": "Publisher thumbnail; no crop or colour edits. Exact capture year is uncertain: source description and camera metadata differ.",
+      "scope": "Historical North Adelaide road-sign illustration. An advisory speed sign, not a regulatory speed limit or a photograph of the national strategy rollout. It does not demonstrate intervention effectiveness.",
+      "sha256": "1a8d176239a78677236be4d031b91c8de02d091d46dbb7ee082131cf18394422"
+    },
+    {
+      "file": "counts-and-risk.svg",
+      "kind": "Original project explanatory diagram",
+      "creator": "Team WASSER, based on BITRE definitions",
+      "source": "https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf",
+      "licence": "",
+      "licenceUrl": "",
+      "accessedAt": "2026-11-26",
+      "changes": "Original explanatory diagram; no source graphic copied.",
+      "scope": "Project explanation of the measure. This diagram contains no estimated effects or additional observations.",
+      "sha256": "5a9db38ffa1c31b2398487d9ff217e27ae3bafe8cc2feb7e82b51dca0589555c"
+    },
+    {
+      "file": "recording-changes.svg",
+      "kind": "Original project explanatory diagram",
+      "creator": "Team WASSER, based on BITRE Data Notes",
+      "source": "https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf",
+      "licence": "",
+      "licenceUrl": "",
+      "accessedAt": "2026-11-26",
+      "changes": "Original explanatory diagram; no source graphic copied.",
+      "scope": "Project explanation based on BITRE Data Notes, page 4. The dates identify recording changes, not estimated injury effects.",
+      "sha256": "c9d35ae6f9e9256cec51772f295642f1afe2e94925daed83195b0872ff0d0e18"
+    }
+  ],
+  "note": "Vehicle sprites are AI-generated decoration. Historical photographs and published research figures have individual source credits, licences and scope; they are not reconstructions or proof of causation."
+}

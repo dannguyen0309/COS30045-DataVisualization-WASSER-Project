@@ -1,0 +1,384 @@
+// GenAI-assisted. D3 owns scales, axes, SVG joins and keyboard/tap hit targets.
+import * as d3 from "d3";
+export const number = (n) =>
+  n === null || n === undefined
+    ? "Unavailable"
+    : new Intl.NumberFormat("en-AU").format(n);
+export const escape = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+export const colors = ["#3454d1", "#08756e", "#78528b"];
+export function chartInfo(id, label = "About this chart") {
+  return `<button class="chart-info" data-context="${escape(id)}" aria-controls="inspector" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/></svg><span>${escape(label)}</span></button>`;
+}
+export function table(headers, rows, caption) {
+  return `<div class="table-wrap"><table><caption>${escape(caption)}</caption><thead><tr>${headers.map((h) => `<th scope="col">${escape(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<${i ? "td" : 'th scope="row"'}>${escape(v)}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function svgFor(host, height, label) {
+  host.replaceChildren();
+  const width = Math.max(240, host.clientWidth);
+  const svg = d3
+    .select(host)
+    .append("svg")
+    .attr("viewBox", `0 0 ${width} ${height}`)
+    .attr("role", "group")
+    .attr("aria-label", label);
+  svg.append("title").text(label);
+  return { svg, width };
+}
+function activate(selection, callback, label) {
+  selection
+    .attr("tabindex", 0)
+    .attr("role", "button")
+    .attr("aria-label", label)
+    .on("click", (_, d) => callback?.(d))
+    .on("keydown", (e, d) => {
+      if (["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        callback?.(d);
+      }
+    });
+}
+export function bars(host, rows, label, callback, options = {}) {
+  if (!rows.length) {
+    host.textContent = "No matching data. Broaden the selection.";
+    return;
+  }
+  const series = [...new Set(rows.map((r) => r.series || ""))],
+    labels = [...new Set(rows.map((r) => r.label))];
+  const rowHeight = Math.max(45, series.length * 18 + 25),
+    height = labels.length * rowHeight + 35;
+  const { svg, width } = svgFor(host, height, label),
+    left = Math.min(210, width * 0.45),
+    right = 76;
+  const format = options.percent
+    ? (v) => (v === null ? "Unavailable" : v.toFixed(1) + "%")
+    : number;
+  const x = d3
+    .scaleLinear()
+    .domain([0, options.percent ? 100 : d3.max(rows, (r) => r.value) || 1])
+    .nice()
+    .range([left, width - right]);
+  svg
+    .append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(0,${height - 26})`)
+    .call(
+      d3
+        .axisBottom(x)
+        .ticks(width < 400 ? 2 : 4)
+        .tickSizeOuter(0)
+        .tickFormat(d3.format("~s")),
+    );
+  const groups = svg
+    .selectAll("g.bar-row")
+    .data(labels)
+    .join("g")
+    .attr("class", "bar-row")
+    .attr("transform", (_, i) => `translate(0,${i * rowHeight + 8})`);
+  groups.each(function (name) {
+    const group = d3.select(this),
+      words = name.split(" ");
+    let lines = [""];
+    for (const word of words) {
+      if (
+        (lines.at(-1) + " " + word).length > Math.max(12, Math.floor(left / 7))
+      )
+        lines.push(word);
+      else lines[lines.length - 1] += (lines.at(-1) ? " " : "") + word;
+    }
+    group
+      .append("text")
+      .attr("class", "category")
+      .selectAll("tspan")
+      .data(lines)
+      .join("tspan")
+      .attr("x", 0)
+      .attr("y", (_, i) => 12 + i * 14)
+      .text((d) => d);
+    for (const [i, s] of series.entries()) {
+      const r = rows.find((d) => d.label === name && (d.series || "") === s);
+      if (!r) continue;
+      const mark = group
+        .append("g")
+        .datum(r)
+        .attr("data-item", r.label + (s ? " | " + s : ""))
+        .attr("transform", `translate(0,${i * 18 + 2})`);
+      mark
+        .append("rect")
+        .attr("x", left)
+        .attr("width", r.value === null ? 0 : Math.max(0, x(r.value) - left))
+        .attr("height", 12)
+        .attr("fill", colors[i]);
+      mark
+        .append("text")
+        .attr("x", width - 2)
+        .attr("y", 11)
+        .attr("text-anchor", "end")
+        .text(format(r.value));
+      mark
+        .append("rect")
+        .attr("x", left)
+        .attr("y", -5)
+        .attr("width", width - left)
+        .attr("height", 26)
+        .attr("fill", "transparent");
+      activate(
+        mark,
+        callback,
+        (d) =>
+          `${d.label}${s ? ", " + s : ""}: ${format(d.value)}. Activate to inspect.`,
+      );
+    }
+  });
+}
+export function lines(host, datasets, label, options = {}) {
+  const height = options.height || 280;
+  const { svg, width } = svgFor(host, height, label),
+    margin = { left: 48, right: 22, top: 32, bottom: 37 };
+  const all = datasets.flatMap((s) => s.rows),
+    years = all.map((r) => r.year);
+  if (!all.length) {
+    host.textContent = "No matching years.";
+    return;
+  }
+  const domain = options.domain || d3.extent(years);
+  // Leave 12px around endpoint markers so the first observation clears the Y axis.
+  const padding =
+    ((domain[1] - domain[0] || 2) * 12) /
+    Math.max(1, width - margin.left - margin.right - 24);
+  const x = d3
+    .scaleLinear()
+    .domain([domain[0] - padding, domain[1] + padding])
+    .range([margin.left, width - margin.right]);
+  const interior = x
+    .ticks(width < 400 ? 3 : 5)
+    .filter(
+      (year) => x(year) - x(domain[0]) >= 40 && x(domain[1]) - x(year) >= 40,
+    );
+  const ticks = [...new Set([domain[0], ...interior, domain[1]])].sort(
+    (a, b) => a - b,
+  );
+  const y = d3
+    .scaleLinear()
+    .domain([0, options.max || d3.max(all, (r) => r.total) || 1])
+    .nice()
+    .range([height - margin.bottom, margin.top]);
+  svg
+    .append("g")
+    .attr("class", "grid")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(
+      d3
+        .axisLeft(y)
+        .ticks(4)
+        .tickSize(-(width - margin.left - margin.right))
+        .tickFormat(""),
+    );
+  svg
+    .append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(0,${height - margin.bottom})`)
+    .call(
+      d3
+        .axisBottom(x)
+        .tickValues(ticks)
+        .tickFormat(d3.format("d"))
+        .tickSizeOuter(0)
+        .tickPadding(8),
+    );
+  svg
+    .append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")).tickSizeOuter(0));
+  datasets.forEach((set, i) => {
+    const full = set.rows.filter((r) => !r.partial),
+      boundaries =
+        options.breaks === true ? [2012, 2017] : options.breaks || [],
+      segments = [];
+    for (const row of full) {
+      if (!segments.length || boundaries.includes(row.year)) segments.push([]);
+      segments.at(-1).push(row);
+    }
+    const line = d3
+      .line()
+      .defined((r) => r.total !== null)
+      .x((r) => x(r.year))
+      .y((r) => y(r.total));
+    svg
+      .selectAll(`path.series-${i}`)
+      .data(segments.filter((rows) => rows.length > 1))
+      .join("path")
+      .attr("class", `data-line series-${i}`)
+      .attr("fill", "none")
+      .attr("stroke", set.color || colors[i])
+      .attr("stroke-width", 2)
+      .attr("stroke-dasharray", i ? "6 3" : null)
+      .attr("d", line);
+    if (boundaries.includes(2017))
+      svg
+        .append("path")
+        .datum(full.filter((r) => [2016, 2017].includes(r.year)))
+        .attr("class", "recording-link")
+        .attr("fill", "none")
+        .attr("stroke", colors[i])
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "5 4")
+        .attr("d", line);
+    // Omit left-edge markers only; retain their observations in paths and tables.
+    const points = svg
+      .selectAll(`g.point-${i}`)
+      .data(
+        set.rows.filter(
+          (r) =>
+            r.total !== null &&
+            (r.year !== domain[0] || domain[0] === domain[1]),
+        ),
+      )
+      .join("g")
+      .attr("class", `point point-${i}`)
+      .attr("data-year", (r) => r.year)
+      .attr("data-series", set.label)
+      .attr("transform", (r) => `translate(${x(r.year)},${y(r.total)})`);
+    points
+      .append("circle")
+      .attr("r", (r) =>
+        r.year === options.selectedYear ? 7 : r.partial ? 5 : 3.5,
+      )
+      .attr("fill", (r) => (r.partial ? "white" : set.color || colors[i]))
+      .attr("stroke", set.color || colors[i]);
+    points.append("circle").attr("r", 15).attr("fill", "transparent");
+    const first = set.rows.find(
+      (row) => row.year === domain[0] && row.total !== null,
+    );
+    if (first && domain[0] !== domain[1]) {
+      svg
+        .append("text")
+        .attr("class", "endpoint-value")
+        .attr("x", x(first.year) + 6)
+        .attr("y", Math.max(16, y(first.total) - 12))
+        .attr("fill", set.color || colors[i])
+        .attr("font-size", 11)
+        .text(`${first.year}: ${number(first.total)}`);
+    }
+
+    if (options.select)
+      activate(
+        points,
+        (r) => options.select(r, set),
+        (r) =>
+          `${set.label}, ${r.year}: ${number(r.total)}${r.partial ? ", partial year" : ""}. Activate for context.`,
+      );
+    else
+      points
+        .attr("role", "img")
+        .attr(
+          "aria-label",
+          (r) => `${set.label}, ${r.year}: ${number(r.total)}`,
+        );
+  });
+}
+
+// Both sides share one linear scale. Signed labels preserve meaning without colour.
+export function diverging(
+  host,
+  rows,
+  label,
+  { unit = "count", select, selected } = {},
+) {
+  const field = unit === "percent" ? "percent" : "difference",
+    height = rows.length * 36 + 46;
+  const { svg, width } = svgFor(host, height, label),
+    left = width < 420 ? 57 : 90,
+    right = width < 420 ? 67 : 90;
+  const limit = d3.max(rows, (r) => Math.abs(r[field] ?? 0)) || 1;
+  const x = d3
+    .scaleLinear()
+    .domain([-limit, limit])
+    .nice()
+    .range([left, width - right]);
+  const format = (v) =>
+    v === null
+      ? "Unavailable"
+      : `${v > 0 ? "+" : ""}${unit === "percent" ? v.toFixed(1) + "%" : number(v)}`;
+  svg
+    .append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(0,${height - 25})`)
+    .call(
+      d3
+        .axisBottom(x)
+        .ticks(width < 420 ? 3 : 5)
+        .tickSizeOuter(0)
+        .tickPadding(7)
+        .tickFormat((v) => (unit === "percent" ? v + "%" : d3.format("~s")(v))),
+    );
+  svg
+    .append("line")
+    .attr("x1", x(0))
+    .attr("x2", x(0))
+    .attr("y1", 0)
+    .attr("y2", height - 25)
+    .attr("stroke", "#677183");
+  const marks = svg
+    .selectAll("g.change-row")
+    .data(rows, (r) => r.label)
+    .join("g")
+    .attr("class", "change-row")
+    .attr("data-item", (r) => r.label)
+    .attr("transform", (_, i) => `translate(0,${i * 36 + 4})`);
+  marks
+    .append("text")
+    .attr("x", 0)
+    .attr("y", 19)
+    .text((r) =>
+      width < 420 && MONTH_NAMES.has(r.label) ? r.label.slice(0, 3) : r.label,
+    );
+  marks
+    .append("rect")
+    .attr("x", (r) => x(Math.min(0, r[field] ?? 0)))
+    .attr("width", (r) => Math.abs(x(r[field] ?? 0) - x(0)))
+    .attr("y", 5)
+    .attr("height", 22)
+    .attr("fill", (r) => (r[field] > 0 ? colors[1] : colors[0]))
+    .attr("stroke", (r) => (r.label === selected ? "#131b27" : "none"))
+    .attr("stroke-width", 2);
+  marks
+    .append("text")
+    .attr("x", width - 2)
+    .attr("y", 20)
+    .attr("text-anchor", "end")
+    .text((r) => format(r[field]));
+  marks
+    .append("rect")
+    .attr("x", 0)
+    .attr("width", width)
+    .attr("height", 32)
+    .attr("fill", "transparent");
+  activate(
+    marks,
+    select,
+    (r) =>
+      `${r.label}: ${number(r.before)} baseline, ${number(r.after)} comparison; change ${format(r[field])}. Activate to inspect.`,
+  );
+}
+const MONTH_NAMES = new Set([
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]);

@@ -1,0 +1,134 @@
+{
+  "reviewedAt": "2026-11-25",
+  "reviewStatus": "Primary-source full-text research checked by the coding agent; observational study findings are distinguished from event chronology; no independent or team approval claimed",
+  "sources": [
+    {
+      "id": "BITRE23",
+      "title": "BITRE Hospitalised Injury (2023)",
+      "url": "https://www.bitre.gov.au/resource/road-safety/hospitalised-injury",
+      "locator": "Release 22 September 2023; opening description and three workbook links",
+      "accessedAt": "2026-11-24",
+      "geography": "Australia",
+      "period": "Calendar years 2011–2021",
+      "populationMeasure": "Road-traffic hospitalisations; confirmed admissions, excluding in-hospital deaths"
+    },
+    {
+      "id": "DICT23",
+      "title": "Hospitalised Injury Data Dictionary (September 2023)",
+      "url": "https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf",
+      "locator": "pp. 1–4: scope, road user, age, residence, recording changes",
+      "accessedAt": "2026-11-24",
+      "geography": "Australia; Victoria and NSW method notes",
+      "period": "2011–2021",
+      "populationMeasure": "Traffic hospital separations; admission-based age and residence classifications"
+    },
+    {
+      "id": "AIHW26",
+      "title": "AIHW: Transport accidents (updated 18 June 2026)",
+      "url": "https://www.aihw.gov.au/reports/injury/transport-accidents",
+      "locator": "Age and sex (Figure 8); First Nations (Figures 9–11); State and territory (Figure 12); Remoteness (Figure 14)",
+      "accessedAt": "2026-11-24",
+      "geography": "Australia",
+      "period": "Financial years; figures span 2015–16 to 2024–25, depending on measure",
+      "populationMeasure": "Broader transport injury hospitalisations; crude or age-standardised population rates"
+    },
+    {
+      "id": "ABS20",
+      "title": "ABS: Sub-annual motor vehicle use estimates, July 2019 to June 2020",
+      "url": "https://www.abs.gov.au/articles/sub-annual-motor-vehicle-use-estimates-july-2019-june-2020",
+      "locator": "Collection periods and kilometres travelled by jurisdiction",
+      "accessedAt": "2026-11-24",
+      "geography": "Australia, vehicle registration jurisdiction",
+      "period": "July 2019–June 2020; three four-month collection periods",
+      "populationMeasure": "Estimated vehicle kilometres, not hospital admissions"
+    },
+    {
+      "id": "LIM24",
+      "title": "Lim (2024): Post-lockdown burden of road injury involving hospitalisation in Victoria",
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/1742-6723.14422",
+      "locator": "Methods: variables, data sources and statistical analysis; Results: time series analysis, Table 2",
+      "accessedAt": "2026-11-25",
+      "geography": "Victoria",
+      "period": "July 2016–May 2023; lockdown March–October 2020",
+      "populationMeasure": "Accepted TAC claims involving hospitalisation; not BITRE cases"
+    },
+    {
+      "id": "MUARC366",
+      "title": "D’Elia, Newstead and Petering: MUARC Report 366 (released June 2023)",
+      "url": "https://researchmgt.monash.edu/ws/portalfiles/portal/581220624/581220424_oa.pdf",
+      "locator": "Printed pp. 42–45, section 6.1, Figures 51–55 (PDF pp. 58–61); scope July 2017–December 2020",
+      "accessedAt": "2026-11-25",
+      "geography": "Metropolitan Melbourne and rest of Victoria",
+      "period": "Hospital-admission analysis July 2017–December 2020",
+      "populationMeasure": "VAED on-road injury admissions; descriptive road-user patterns"
+    },
+    {
+      "id": "JTI23",
+      "title": "Jamieson Trauma Institute: Queensland road trauma hospitalisations, 2019–2022",
+      "url": "https://metronorth.health.qld.gov.au/jamieson-trauma-institute/qti/qti-0624",
+      "locator": "Key findings, observed trends and Data scope and definitions; July 2023 report, page updated June 2024",
+      "accessedAt": "2026-11-25",
+      "geography": "Queensland public acute hospitals, specified exclusions",
+      "period": "Calendar years 2019–2022",
+      "populationMeasure": "Episodes of acute hospital care; includes in-hospital deaths"
+    }
+  ],
+  "topics": {
+    "road-user": {
+      "sourceIds": [
+        "DICT23",
+        "AIHW26",
+        "MUARC366"
+      ],
+      "context": "MUARC supplies road-user-specific evidence during the 2020 Victoria lockdowns, supplementing the category definitions.",
+      "limits": "The Victoria study does not explain a selected national sex/year ranking or provide matched exposure denominators. Broader AIHW financial-year rates remain separate."
+    },
+    "age": {
+      "sourceIds": [
+        "DICT23",
+        "AIHW26"
+      ],
+      "context": "Age refers to age at admission. AIHW publishes separate age-specific transport injury rates.",
+      "limits": "Age bands have unequal widths and population sizes. Counts cannot rank individual risk. The newer AIHW rates are contextual comparisons, not denominators for this chart."
+    },
+    "state": {
+      "sourceIds": [
+        "DICT23",
+        "ABS20",
+        "LIM24",
+        "MUARC366",
+        "JTI23"
+      ],
+      "context": "Victoria and Queensland have external hospital studies covering the pandemic; their measures, timing and geographic scopes are recorded with the sources.",
+      "limits": "Use the external results within their stated populations. Residence differs from crash location; public-hospital episodes and insurance claims cannot be pooled with BITRE totals. Recording breaks and residual coverage remain relevant."
+    },
+    "remoteness": {
+      "sourceIds": [
+        "DICT23",
+        "AIHW26"
+      ],
+      "context": "Remoteness is based on usual residence. AIHW reports population rates separately by geography and First Nations status.",
+      "limits": "Published status groups and remoteness cells do not cover every national admission. Suppressed cells remain unavailable. Newer broader financial-year rates do not explain these count differences."
+    },
+    "month": {
+      "sourceIds": [
+        "DICT23",
+        "ABS20",
+        "LIM24",
+        "MUARC366"
+      ],
+      "context": "A verified 2020 research window is available: Victoria lockdowns and hospital outcomes can be examined alongside the national monthly pattern.",
+      "limits": "National calendar months are not Victoria-only study windows. Counts are not exposure-adjusted rates, and months differ in length. The sources do not explain every selected month."
+    },
+    "annual": {
+      "sourceIds": [
+        "BITRE23",
+        "DICT23",
+        "ABS20",
+        "LIM24"
+      ],
+      "context": "Lockdown-related travel reduction has supporting hospital-claim research in Victoria. Year-specific cards give the study estimate and measure.",
+      "limits": "The external study does not identify an exact national BITRE effect. Primary and comparison dataset versions remain separate."
+    }
+  }
+}

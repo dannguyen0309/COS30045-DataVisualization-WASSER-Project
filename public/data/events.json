@@ -1,0 +1,311 @@
+{
+  "version": "events-2026-11-25",
+  "reviewedAt": "2026-11-25",
+  "reviewStatus": "Primary-source full-text research checked by the coding agent; observational study findings are distinguished from event chronology; no independent or team approval claimed",
+  "sources": [
+    {
+      "id": "DICT",
+      "title": "Hospitalised Injury Data Dictionary, September 2023",
+      "url": "https://datahub.roadsafety.gov.au/sites/default/files/documents/Hospitalised%20Injury%20Data%20Dictionary%20September%202023.pdf",
+      "locator": "Page 4, Data Notes",
+      "excerpt": "Admission inclusion changed in Victoria and NSW. Counts are subject to revision; category totals can differ from overall totals.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "ABS2020",
+      "title": "ABS: Sub-annual motor vehicle use estimates, July 2019 to June 2020",
+      "url": "https://www.abs.gov.au/articles/sub-annual-motor-vehicle-use-estimates-july-2019-june-2020",
+      "locator": "Collection periods and kilometres travelled by state and territory",
+      "excerpt": "The March–June collection period overlaps the first pandemic months. Vehicle travel estimates differ across collection periods and vehicle categories.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "NRSS",
+      "title": "National Road Safety Strategy 2021–30",
+      "url": "https://www.roadsafety.gov.au/nrss",
+      "locator": "Strategy objectives and Safe System themes",
+      "excerpt": "The strategy sets national road-safety objectives and priorities. Targets and planned actions are not measured effects of a local intervention.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "ACTION",
+      "title": "National Road Safety Action Plan 2023–25",
+      "url": "https://www.roadsafety.gov.au/action-plan/national-road-safety-action-plan-2023-25",
+      "locator": "Opening paragraphs: agreement dates and plan scope",
+      "excerpt": "Governments agreed the strategy in May 2021 and the first action plan in December 2022. The plan describes coordinated actions through 2025.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "AIHWCONTEXT",
+      "title": "AIHW Injury in Australia: Injury trends",
+      "url": "https://www.aihw.gov.au/reports/injury/injury-in-australia/contents/injury-trends",
+      "locator": "Injury hospitalisations, Figure 2 discussion",
+      "excerpt": "AIHW identifies likely pandemic disruption in broader injury hospitalisation fluctuations. That series uses financial years and includes injuries beyond road traffic.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "DATAHUB",
+      "title": "National Road Safety Data Hub: Hospitalised injuries from road crashes",
+      "url": "https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes",
+      "locator": "Monthly hospitalisations 2017–2023; definitions and limitations",
+      "excerpt": "The dashboard publishes the updated hospitalisation series. Annual totals alone do not identify the cause of changes or the effect of a policy.",
+      "accessedAt": "2026-11-23"
+    },
+    {
+      "id": "LIM24",
+      "title": "Lim (2024): Post-lockdown burden of road injury involving hospitalisation in Victoria",
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/1742-6723.14422",
+      "locator": "Methods: variables, data sources and statistical analysis; Results: time series analysis, Table 2",
+      "excerpt": "Paraphrase: an interrupted time series of Victorian TAC hospitalisation claims found a lockdown-associated reduction after modelling seasonality and autocorrelation.",
+      "accessedAt": "2026-11-25"
+    },
+    {
+      "id": "MUARC366",
+      "title": "D’Elia, Newstead and Petering: MUARC Report 366 (released June 2023)",
+      "url": "https://researchmgt.monash.edu/ws/portalfiles/portal/581220624/581220424_oa.pdf",
+      "locator": "Printed pp. 42–45, section 6.1, Figures 51–55 (PDF pp. 58–61); scope July 2017–December 2020",
+      "excerpt": "Paraphrase: VAED on-road admission patterns differ by road user and Melbourne versus regional Victoria during the 2020 lockdowns.",
+      "accessedAt": "2026-11-25"
+    },
+    {
+      "id": "JTI23",
+      "title": "Jamieson Trauma Institute: Queensland road trauma hospitalisations, 2019–2022",
+      "url": "https://metronorth.health.qld.gov.au/jamieson-trauma-institute/qti/qti-0624",
+      "locator": "Key findings, observed trends and Data scope and definitions; July 2023 report, page updated June 2024",
+      "excerpt": "Paraphrase: a descriptive moving-average analysis reports a fall in early 2020 and rising admissions in 2021, with a peak following border reopening.",
+      "accessedAt": "2026-11-25"
+    }
+  ],
+  "events": [
+    {
+      "id": "vic-admission-2012",
+      "years": [
+        2012
+      ],
+      "versions": [
+        "school"
+      ],
+      "date": "2012-07-01",
+      "jurisdiction": "Victoria; relevant to national series comparability",
+      "kind": "method",
+      "title": "Admission definition changes in Victoria",
+      "summary": "Cases cared for only in emergency departments were excluded from Victoria admissions under changed inclusion criteria.",
+      "caveat": "A recording change can affect counts without a corresponding change in crashes. Do not interpret the school series across this break as fully comparable.",
+      "sourceIds": [
+        "DICT"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ]
+    },
+    {
+      "id": "nsw-admission-2017",
+      "years": [
+        2017
+      ],
+      "versions": [
+        "school"
+      ],
+      "date": "2017-06",
+      "jurisdiction": "New South Wales; relevant to national series comparability",
+      "kind": "method",
+      "title": "Admission definition changes in NSW",
+      "summary": "Episodes entirely within emergency departments or urgent care centres stopped being classified as admissions.",
+      "caveat": "The dictionary describes a break in recording, not an intervention that made roads safer. Effects can differ by cause; updated-workbook methodology is not independently established by this older dictionary.",
+      "sourceIds": [
+        "DICT"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ]
+    },
+    {
+      "id": "travel-context-2020",
+      "years": [
+        2020
+      ],
+      "versions": [
+        "school",
+        "updated"
+      ],
+      "date": "2020-03/2020-06",
+      "jurisdiction": "Australia; travel estimates grouped by vehicle registration jurisdiction",
+      "kind": "context",
+      "title": "Pandemic-period changes in vehicle use",
+      "summary": "ABS measured reduced vehicle travel during March–June 2020. In the primary BITRE series, April admissions fell from 3,488 in 2019 to 2,357 in 2020 (32.43%); that arithmetic uses the primary version only.",
+      "caveat": "Travel estimates cover four-month windows and registration geography. They support an exposure mechanism, but are not a denominator for April admissions or an estimate of the pandemic’s national causal effect.",
+      "sourceIds": [
+        "ABS2020"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ],
+      "evidenceLevel": "external exposure context plus directly checked primary-dataset observation",
+      "datasetCheck": "public/data/v12/national-month.csv; 2019 April 3488; 2020 April 2357"
+    },
+    {
+      "id": "strategy-2021",
+      "years": [
+        2021
+      ],
+      "versions": [
+        "school",
+        "updated"
+      ],
+      "date": "2021-05",
+      "jurisdiction": "Australia",
+      "kind": "policy",
+      "title": "National road-safety strategy agreed",
+      "summary": "Governments agreed the National Road Safety Strategy 2021–30, setting objectives and coordinated priorities.",
+      "caveat": "A strategy's adoption date and targets do not demonstrate its effect on that year's hospitalisations. No counterfactual policy evaluation is present here.",
+      "sourceIds": [
+        "ACTION",
+        "NRSS"
+      ],
+      "findingIds": [
+        "Q7"
+      ]
+    },
+    {
+      "id": "health-context-2022",
+      "years": [
+        2022
+      ],
+      "versions": [
+        "updated"
+      ],
+      "date": "2020/2022",
+      "jurisdiction": "Australia; broader injury hospitalisations, financial-year reporting",
+      "kind": "context",
+      "title": "Broader hospital data also reflects pandemic disruption",
+      "summary": "AIHW discusses likely pandemic disruption in the wider injury hospitalisation series across this period.",
+      "caveat": "The source is broader than road traffic and uses financial years. It cannot explain the exact updated calendar-year decline or separate crash incidence from hospital processes.",
+      "sourceIds": [
+        "AIHWCONTEXT"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q7"
+      ]
+    },
+    {
+      "id": "action-plan-2023",
+      "years": [
+        2022,
+        2023
+      ],
+      "versions": [
+        "updated"
+      ],
+      "date": "2022-12",
+      "jurisdiction": "Australia; action period 2023–2025",
+      "kind": "policy",
+      "title": "Action plan agreed for the next strategy period",
+      "summary": "Infrastructure and Transport Ministers agreed the 2023–25 Action Plan in December 2022.",
+      "caveat": "This establishes a policy timeline, not that the plan caused the 2022 decline or the 2023 rebound. Check implementation and evaluation evidence before discussing effects.",
+      "sourceIds": [
+        "ACTION"
+      ],
+      "findingIds": [
+        "Q7"
+      ]
+    },
+    {
+      "id": "unexplained-rebound-2023",
+      "years": [
+        2023
+      ],
+      "versions": [
+        "updated"
+      ],
+      "date": "2023",
+      "jurisdiction": "Australia",
+      "kind": "gap",
+      "title": "The rebound is observed; its cause is not established",
+      "summary": "The updated source reports an increase from 2022 to 2023. No reviewed study here attributes the exact change to a specific policy or leader.",
+      "caveat": "Use this as an open research question. Do not manufacture an explanation to fill a point on the chart. Updated and school versions remain separate.",
+      "sourceIds": [
+        "DATAHUB"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q7"
+      ]
+    },
+    {
+      "id": "vic-lockdown-admissions-study-2020",
+      "years": [
+        2020
+      ],
+      "versions": [
+        "school",
+        "updated"
+      ],
+      "date": "2020-03/2020-10",
+      "jurisdiction": "Victoria only; external TAC claims, not national BITRE admissions",
+      "kind": "context",
+      "title": "Research: hospitalisation claims fell during Victoria lockdown",
+      "summary": "Lim’s statewide interrupted time series estimated 255 fewer TAC hospitalisation claims per month during lockdown (95% CI: 194–315 fewer).",
+      "caveat": "Claims are dated by acceptance and use different inclusion rules from BITRE. The observational model adjusts seasonality and autocorrelation; its estimate cannot be substituted for the national or Victorian BITRE change.",
+      "sourceIds": [
+        "LIM24"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ],
+      "evidenceLevel": "observational interrupted time series; association, not an identified national causal effect"
+    },
+    {
+      "id": "vic-lockdown-road-user-patterns-2020",
+      "years": [
+        2020
+      ],
+      "versions": [
+        "school",
+        "updated"
+      ],
+      "date": "2020-03/2020-10",
+      "jurisdiction": "Metropolitan Melbourne and rest of Victoria, reported separately",
+      "kind": "context",
+      "title": "Research: road-user groups changed differently",
+      "summary": "MUARC found lower car-occupant admissions during lockdowns, increased pedal-cyclist admissions in both regions, and higher motorcycle admissions overall in regional Victoria in 2020.",
+      "caveat": "These are descriptive VAED patterns, not a national estimate. Increased cycling activity is a proposed explanation in the report, not a measured exposure adjustment.",
+      "sourceIds": [
+        "MUARC366"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ],
+      "evidenceLevel": "descriptive hospital-record evidence; activity mechanism not established"
+    },
+    {
+      "id": "queensland-reopening-context-2021",
+      "years": [
+        2021
+      ],
+      "versions": [
+        "school",
+        "updated"
+      ],
+      "date": "2021",
+      "jurisdiction": "Queensland public acute hospitals, excluding Mater South Brisbane Hospitals",
+      "kind": "context",
+      "title": "Research: Queensland admissions rose as restrictions eased",
+      "summary": "Jamieson Trauma Institute reports rising admissions in 2021 and a trend peak after state borders reopened.",
+      "caveat": "The eight-point moving-average report establishes timing, not a causal border effect. Episodes include in-hospital deaths and use different exclusions from BITRE; do not merge totals or use this to explain the national annual increase.",
+      "sourceIds": [
+        "JTI23"
+      ],
+      "findingIds": [
+        "Q3",
+        "Q4"
+      ],
+      "evidenceLevel": "descriptive temporal association; external hospital collection"
+    }
+  ]
+}
