@@ -4,7 +4,6 @@
 !/.gitignore
 !/.gitattributes
 !/LICENSE
-!/README.md
 !/index.html
 !/package.json
 !/package-lock.json
