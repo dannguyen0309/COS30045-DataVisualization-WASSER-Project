@@ -211,7 +211,13 @@ export function lines(host, datasets, label, options = {}) {
     .append("g")
     .attr("class", "axis")
     .attr("transform", `translate(${margin.left},0)`)
-    .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")).tickSizeOuter(0));
+    .call(
+      d3
+        .axisLeft(y)
+        .ticks(4)
+        .tickFormat(options.percent ? (v) => `${v}%` : d3.format("~s"))
+        .tickSizeOuter(0),
+    );
   datasets.forEach((set, i) => {
     const full = set.rows.filter((r) => !r.partial),
       boundaries =
@@ -253,7 +259,9 @@ export function lines(host, datasets, label, options = {}) {
         set.rows.filter(
           (r) =>
             r.total !== null &&
-            (r.year !== domain[0] || domain[0] === domain[1]),
+            (options.selectLabel ||
+              r.year !== domain[0] ||
+              domain[0] === domain[1]),
         ),
       )
       .join("g")
@@ -280,7 +288,11 @@ export function lines(host, datasets, label, options = {}) {
     const first = set.rows.find(
       (row) => row.year === domain[0] && row.total !== null,
     );
-    if (first && domain[0] !== domain[1]) {
+    if (
+      first &&
+      domain[0] !== domain[1] &&
+      !(options.sharedBaseline && i > 0)
+    ) {
       svg
         .append("text")
         .attr("class", "endpoint-value")
@@ -288,7 +300,9 @@ export function lines(host, datasets, label, options = {}) {
         .attr("y", Math.max(16, y(first.total) - 12))
         .attr("fill", set.color || colors[i])
         .attr("font-size", 11)
-        .text(`${first.year}: ${number(first.total)}`);
+        .text(
+          `${first.year}: ${options.percent ? `${first.total.toFixed(1)}%` : number(first.total)}${options.sharedBaseline ? " (both)" : ""}`,
+        );
     }
 
     if (options.select)
@@ -296,14 +310,15 @@ export function lines(host, datasets, label, options = {}) {
         points,
         (r) => options.select(r, set),
         (r) =>
-          `${set.label}, ${r.year}: ${number(r.total)}${r.partial ? ", partial year" : ""}. Activate for context.`,
+          `${set.label}, ${r.year}: ${options.percent ? `${r.total.toFixed(1)}%` : number(r.total)}${r.partial ? ", partial year" : ""}. ${options.selectLabel || "Activate for context."}`,
       );
     else
       points
         .attr("role", "img")
         .attr(
           "aria-label",
-          (r) => `${set.label}, ${r.year}: ${number(r.total)}`,
+          (r) =>
+            `${set.label}, ${r.year}: ${options.percent ? `${r.total.toFixed(1)}%` : number(r.total)}`,
         );
   });
 }

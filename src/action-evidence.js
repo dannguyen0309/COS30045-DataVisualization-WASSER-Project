@@ -1,5 +1,10 @@
 // GenAI-assisted. Prompt: report published action evidence, never predict local benefits.
 import { escape } from "./charts.js";
+import {
+  referenceBlock,
+  citationText,
+  evidenceType,
+} from "./apa-references.js";
 
 export const ACTION_EVIDENCE = [
   {
@@ -34,7 +39,7 @@ export const ACTION_EVIDENCE = [
 export function actionEvidence() {
   return `<div class="action-evidence"><h3>Published options for local assessment</h3><p>National counts identify patterns to investigate. Intervention evidence answers a separate question: what has been studied as a way to reduce harm?</p>${ACTION_EVIDENCE.map(
     (item, index) =>
-      `<details id="action-option-${index}" class="action-option"><summary>${escape(item.title)}<span class="source-note">${escape(item.author)}</span></summary><p class="source-note">Source checked 27 November 2026</p><dl>${[
+      `<details id="action-option-${index}" class="action-option"><summary>${escape(item.title)}<span class="source-note">${escape(item.author)}</span></summary><p class="source-note">${escape(evidenceType(index ? "speed-camera-review" : "speed-guidance"))} &middot; source checked 27 November 2026</p><dl>${[
         ["Evidence", item.evidence],
         ["Who and where", item.applies],
         ["Limits", item.limits],
@@ -42,11 +47,11 @@ export function actionEvidence() {
       ]
         .map(
           ([label, text]) =>
-            `<div><dt>${label}</dt><dd>${escape(text)}</dd></div>`,
+            `<div><dt>${label}</dt><dd>${escape(text)}${label === "Evidence" ? " " + escape(citationText([index ? "speed-camera-review" : "speed-guidance"])) : ""}</dd></div>`,
         )
         .join(
           "",
-        )}</dl><a href="${item.source}" target="_blank" rel="noopener noreferrer">Read the original evidence</a></details>`,
+        )}</dl><a href="${item.source}" target="_blank" rel="noopener noreferrer">Read the original evidence</a>${referenceBlock([index ? "speed-camera-review" : "speed-guidance"])}</details>`,
   ).join(
     "",
   )}<p class="source-note">These are published options to assess, not a project-endorsed local intervention or a forecast of hospitalisations prevented.</p></div>`;
