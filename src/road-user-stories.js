@@ -216,7 +216,7 @@ const TREND_REFS = [...DATA_REFS, "ABS20", "LIM24", "MUARC366"];
 const trendContext =
   "ABS motor-vehicle travel estimates and Victorian hospitalisation-claim research give pandemic-period context; MUARC describes different road-user patterns in Victoria. These populations differ from the national hospital data and cannot establish its causal effect.";
 const detailNote =
-  "Detail CSV independently derived from the embedded workbook; native execution verification pending.";
+  "Native KNIME detail export; independently reconciled against the National workbook on 2 December 2026.";
 const total = (rows) => rows.reduce((n, r) => n + r.value, 0);
 const topText = (rows) =>
   rows.length

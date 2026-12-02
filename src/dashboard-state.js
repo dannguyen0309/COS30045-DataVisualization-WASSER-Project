@@ -1,12 +1,15 @@
 // GenAI-assisted. URL validation keeps each source and screen's filters independent.
 import { DEFAULT_FILTERS, MODES } from "./data.js";
 import { MONTHS } from "./story-data.js";
+import { COUNTERPARTIES } from "./road-story-data.js";
 export const SCREENS = {
   national: "National",
   states: "States & Territories",
   first: "First Nations",
   victoria: "Victoria",
   "vehicle-residence": "Vehicle residence",
+  "vehicle-groups": "Compare vehicle groups",
+  "pedestrian-detail": "Pedestrian detail",
 };
 export const NATIONAL_BREAKDOWNS = {
   "road-user": "Road user",
@@ -44,13 +47,22 @@ export function decodeDashboard(hash = "") {
   )
     filters.lighting = "All";
   return {
-    view: ["story", "explore", "pedestrian", "vehicle", "methods"].includes(
-      p.get("view"),
-    )
-      ? p.get("view")
-      : p.has("screen") || old[legacy]
+    view:
+      p.get("view") === "vehicle"
         ? "explore"
-        : "story",
+        : [
+              "story",
+              "car",
+              "cyclist",
+              "motorcyclist",
+              "explore",
+              "pedestrian",
+              "methods",
+            ].includes(p.get("view"))
+          ? p.get("view")
+          : p.has("screen") || old[legacy]
+            ? "explore"
+            : "story",
     chapter: [
       "trend",
       "months",
@@ -99,6 +111,25 @@ export function decodeDashboard(hash = "") {
       p.get("vehicleBreakdown") === "position" ? "position" : "age",
     pedestrianYear: year("pedestrianYear", 2021),
     vehicleYear: year("vehicleYear", 2021),
+    carYear: year("carYear", 2021),
+    motorcycleYear: year("motorcycleYear", 2021),
+    motorcycleCounterparty: COUNTERPARTIES.includes(
+      p.get("motorcycleCounterparty"),
+    )
+      ? p.get("motorcycleCounterparty")
+      : "Non-collision transport accident",
+    cyclistAge: [
+      "0-7",
+      "8-16",
+      "17-25",
+      "26-39",
+      "40-64",
+      "65-74",
+      "75+",
+    ].includes(p.get("cyclistAge"))
+      ? p.get("cyclistAge")
+      : "8-16",
+    pedestrianMetric: p.get("pedestrianMetric") === "days" ? "days" : "count",
     storyYear: year("storyYear", 2020),
     baseline: year("baseline", 2019),
     comparison: year("comparison", 2020),
@@ -107,9 +138,12 @@ export function decodeDashboard(hash = "") {
       : "April",
     changeUnit: p.get("changeUnit") === "percent" ? "percent" : "count",
     showVersions: p.get("showVersions") === "true",
-    screen: Object.hasOwn(SCREENS, p.get("screen"))
-      ? p.get("screen")
-      : old[legacy] || "national",
+    screen:
+      p.get("view") === "vehicle"
+        ? "vehicle-groups"
+        : Object.hasOwn(SCREENS, p.get("screen"))
+          ? p.get("screen")
+          : old[legacy] || "national",
     mode: Object.hasOwn(MODES, p.get("mode")) ? p.get("mode") : "government",
     schoolYear: year("schoolYear", 2021),
     stateYear: year("stateYear", 2021),

@@ -7,6 +7,10 @@ const dict =
 const abs =
   "https://www.abs.gov.au/articles/sub-annual-motor-vehicle-use-estimates-july-2019-june-2020";
 const R = {
+  VICP1: ["Transport Victoria. (n.d.).", "The probationary kit", ".", "https://transport.vic.gov.au/road-and-active-transport/registration-and-licensing/licences/probationary-licence/the-probationary-kit"],
+  NSWCYCLE: ["Transport for NSW. (2020, December).", "Cycleway design toolbox: Designing for cycling and micromobility", ".", "https://www.transport.nsw.gov.au/system/files?file=media%2Fdocuments%2F2022%2FCycleway-Design-Toolbox-Web_0.pdf"],
+  VICMEMS: ["Transport Victoria. (2023, November).", "Motorcycle enhanced maintenance scheme route trial", ".", "https://transport.vic.gov.au/news-and-resources/projects/motorcycle-enhanced-maintenance-scheme-route-trial"],
+  WACROSS: ["Fraser, M., & Meuleners, L. (2018, December).", "Safer road crossings for pedestrians including older pedestrians and pedestrians with disabilities", "(Report No. RR18-07). Curtin–Monash Accident Research Centre.", "https://www.wa.gov.au/system/files/2021-08/SaferRoadCrossingsPedestriansOlderPedestriansDisabilities_1.PDF"],
   BITRE23: [
     "Bureau of Infrastructure and Transport Research Economics. (2023b, September 22).",
     "Hospitalised injury",

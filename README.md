@@ -1,71 +1,34 @@
 # WASSER — Australian Road Injury Explorer
 
-A COS30045 Data Visualisation group project at Swinburne University of Technology. WASSER is an interactive website for exploring Australian road injury data, understanding historical injury patterns and identifying evidence-informed directions for road safety improvement.
+A COS30045 Data Visualisation group project at Swinburne University of Technology. WASSER explores recorded road crash injury hospitalisations in Australia, 2011–2021.
 
-## Overview
+## Read a story, then explore
 
-This contribution extends the existing WASSER website with dedicated Pedestrian and Vehicle analysis pages, connected interactive visualisations, clearer data storytelling and evidence-based recommendations. The original editorial theme, national analysis, Explore Data views and Victoria case study are retained.
+The original Story is preserved, with its second chart changed to a monthly dumbbell at the user's request following teacher feedback. Four new independently accessible road-user tabs add questions, connected D3 charts, interactive comparisons and scoped Australian action evidence:
 
-The objective is not to increase the number of charts, but to ensure that each visualisation answers a meaningful question and contributes to the overall narrative: **understand the trend, investigate the people and circumstances involved, identify issues, and consider potential responses.**
-
-## Contributions and improvements
-
-### 1. Pedestrian analysis
-
-A dedicated page explores pedestrian hospitalisations in Australia from 2011 to 2021 through four connected visualisations:
-
-- **Annual trend:** identifies changes in recorded hospitalisations over time.
-- **Age × recorded sex:** compares the demographic composition of pedestrian admissions.
-- **Collision counterparty:** identifies the types of counterparties recorded in pedestrian injury data.
-- **Residential remoteness:** examines the distribution of admissions by usual area of residence.
-
-Selecting a year updates the detailed charts. Selecting an age band focuses the counterparty and remoteness charts on that age band across all recorded sexes.
-
-### 2. Vehicle analysis
-
-A dedicated page examines hospitalisations among motor-vehicle road users through four connected visualisations:
-
-- **Annual trend:** shows historical changes in motor-vehicle road-user admissions.
-- **Vehicle × year heatmap:** compares vehicle groups using counts or percentage change from the 2019 baseline.
-- **Age / road-user breakdown:** explores age groups or the original road-user categories within the selected vehicle group.
-- **Collision counterparty:** examines recorded collision and non-collision circumstances.
-
-Selecting a heatmap cell updates both the year and vehicle group for the following charts. Vehicle residential remoteness is available separately in Explore Data.
-
-### 3. Connected storytelling and interaction
-
-- Added a road-user comparison to The Story for 2019–2021, with absolute counts or an index based on 2019 = 100.
-- Organised the new pages around a sequence of analytical questions rather than independent charts.
-- Implemented cross-filtering and coordinated multiple views to connect selected years, age bands and vehicle groups with relevant downstream charts.
-- Added chapter navigation, summary indicators, explanatory transitions and links between related analyses.
-- Retained exact data tables, CSV downloads and chart evidence inspection.
-- Preserved the original visual identity, typography, two-column editorial layout and motion design.
-
-### 4. Problem identification and evidence-based recommendations
-
-Each road-user page concludes with an **Implications** chapter that connects chart findings to road safety issues and potential responses. Conclusions and relevant recommendations adapt to the selected year and subgroup, with links back to the supporting charts.
-
-The pedestrian page considers safer crossings, pedestrian infrastructure, speed management and inclusive street design. The vehicle page considers occupant protection, motorcycle-specific safety, vehicle safety technologies and road or roadside conditions.
-
-Recommendations draw on Australia's National Road Safety Strategy and relevant World Health Organization guidance, using the Safe System approach as a common framework. Each recommendation explains its rationale, supporting evidence, proposed action, limitations and evaluation requirements. These are evidence-informed options for investigation, not interventions proven effective by the WASSER dataset.
-
-### 5. Research transparency and data preparation
-
-- Expanded Sources & Methods with structured evidence, interpretation, limitations and APA 7 references.
-- Added expandable citations and references alongside charts and recommendations to maintain a clear reading flow.
-- Planned two additional native KNIME branches for pedestrian and motor-vehicle detail. The supplied final workflow retains its verified 244 nodes; implementing and executing the additional native exports remains pending.
-- Added two detailed data exports supporting linked visualisations while retaining the original website data.
-- Reconciled the new aggregated data independently against the source workbook.
-
-## Website structure
-
-| Section | Purpose |
+| Story | Question and interaction |
 | --- | --- |
-| The Story | Introduces national trends, comparisons and historical context. |
-| Pedestrian | Investigates pedestrian injury patterns, circumstances and safety implications. |
-| Vehicle | Compares motor-vehicle road-user groups and their injury patterns. |
-| Explore Data | Supports independent exploration of national, jurisdictional, First Nations, Victoria and vehicle residence data. |
-| Sources & Methods | Documents data provenance, research evidence, methods and limitations. |
+| The Story (preserved) | National trend, monthly and jurisdiction comparisons, road-user comparison and existing research. |
+| Car occupants | How do driver and passenger age profiles differ? Select a year; inspect separate role denominators. |
+| Pedal cyclists | Which ages contributed to the 2020 increase? Select an age group and compare its 2019–2021 path. |
+| Motorcyclists | Which incident types account for admissions? Select a counterparty and compare within-age shares. |
+| Pedestrians | Who has the largest count and longest stay? Toggle counts and weighted average bed days. |
+
+Deep links use `#view=story`, `#view=car`, `#view=cyclist`, `#view=motorcyclist` and `#view=pedestrian`. Filter state survives reload and browser Back/Forward. Legacy `#view=vehicle` links open the retained **Explore → Compare vehicle groups** analysis. The earlier pedestrian sex, counterparty and residence analysis remains under **Explore → Pedestrian detail**. State, First Nations, national and Victoria explorers remain available.
+
+Community can follow the default narrative. Analysts can inspect values, denominators, formulas and native CSVs. Government can inspect actor-specific actions and their source limitations. No audience changes the shared facts.
+
+## Data and evidence
+
+The main source is the BITRE National workbook, September 2023 publication, covering calendar years 2011–2021. National raw is filtered to `Cause of injury = Traffic`; hospitalisations are summed and reconciled against T1 and T2. Car occupants include unknown seating position. Age percentages use the relevant role or age-group denominator.
+
+Average bed days per case = `(SUM(Bed days) - SUM(Died_bed_days)) / SUM(Hospitalisations)`. Period summaries recompute additive totals. Bed-day-only rows remain included. Blank death-bed-day cells contribute zero only after verification against death/case fields; other missing and suppressed values remain protected. A zero denominator displays **No data**.
+
+The final KNIME workflow has **256 native nodes**, all executed during local verification on 2 December 2026. Four new native exports support the stories and retained detailed analyses; all 14 original website export hashes remain unchanged. The distribution contains one portable workflow at `knime/final/Group_WASSER.knwf`, with sources, exports, website sidecars and execution evidence. Disposable table caches are omitted and the archive is reset for reexecution.
+
+One proposed checkpoint was corrected against T2: **Other road users in 2021 = 1,586**, so the five groups sum to 39,505.
+
+Actions link to Transport Victoria's probationary kit, TfNSW's Cycleway Design Toolbox, Victoria's motorcycle maintenance trial, and Fraser and Meuleners' Australian pedestrian crossing review. The website distinguishes rules, design guidance, trials and research recommendations. These are not causal explanations or effects estimated from the hospitalisation data. Existing research and citations remain available in Sources & methods.
 
 ## Technology stack
 
@@ -76,7 +39,7 @@ Recommendations draw on Australia's National Road Safety Strategy and relevant W
 - **Vite** — local development and production build.
 - **Vercel** — hosting platform used by the existing website.
 
-Local refinement, 29 November 2026: the approved Stark audit repairs are implemented for review. Grouped-bar targets no longer overlap; mobile categories sit above wider plots. Fixed story findings and custom year comparisons have separate scope labels. Evidence precedes optional illustrations, and the remembered reading guide is collapsible. Victoria uses fixed-size, keyboard-accessible count badges and a geographic table of distinct crashes; lighting counts and serious-fraction tables remain separate. These local changes have not yet been pushed or deployed.
+Local refinement, 29 November 2026: the approved Stark audit repairs are implemented for review. Grouped-bar targets no longer overlap; mobile categories sit above wider plots. Fixed story findings and custom year comparisons have separate scope labels. Evidence precedes optional illustrations, and the remembered reading guide is collapsible. Victoria uses fixed-size, keyboard-accessible count badges and a geographic table of distinct crashes; lighting counts and serious-fraction tables remain separate. These refinements are retained in the current release.
 
 ## Run locally
 
@@ -134,7 +97,9 @@ Full citations, methodological notes and visual asset attribution are available 
 
 ## Validation and review
 
-JavaScript syntax, data reconciliation and filter/template logic were checked during development. Full browser interaction and production build verification, native execution of the extended KNIME workflow and usability evaluation should be confirmed before final deployment. Review the existing source-code GenAI assistance declarations and retain original project attribution and licensing.
+Local validation covers source reconciliation, native KNIME execution, JavaScript tests, five-tab browser interactions, responsive layout, invalid/unavailable data, legacy analysis access and the Vite production build. Tests, preparation scripts, screenshots and Design Book files stay local under the Git allowlist. Real participant evaluation, physical-device testing and human screen-reader review remain incomplete. No Excellent grade is claimed.
+
+Production website: [wasser-cos30045.vercel.app](https://wasser-cos30045.vercel.app/). The website needs no AI service or API key.
 
 ## Project aim
 

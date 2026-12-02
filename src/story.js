@@ -1,6 +1,7 @@
 // GenAI-assisted. Prompt summary: a three-part, source-led story using only native
 // BITRE exports; keep external research distinct from calculated chart values.
 import { lines, diverging, number, escape } from "./charts.js";
+import { monthlyDumbbell } from "./road-story-charts.js";
 import { contrast, monthlyChanges, stateChanges } from "./story-data.js";
 import { evidenceMedia, eventIllustrations } from "./evidence-media.js";
 import { roadStoryData } from "./road-user-stories.js";
@@ -112,7 +113,7 @@ export function renderStory(host, data, ledger, state, change, inspect) {
   </section>
   <section class="story-section" id="months" tabindex="-1" aria-labelledby="months-title">
     <div class="story-copy"><p class="scope-label">Story finding · 2019 → 2020</p><h2 id="months-title">The biggest shift was in April.</h2><p>In April 2020, Australia recorded <strong>2,357 hospitalisations</strong>, down 32.43% from April 2019. But September, November and December each increased.</p><p>The annual decline did not mean every month fell.</p><details class="evidence-note" id="proof-month"><summary>What was happening then?</summary><p>Restrictions on travel began in March 2020. ABS measured lower vehicle travel in March–June. A Victorian study also found fewer TAC claims involving hospitalisation during lockdown.</p><p>Together, these support reduced travel as a plausible contributor. They do not estimate how much of the national decline it explains.</p><p>${link(abs, "ABS travel estimates")} · ${link(study, "Lim, 2024: study and methods")}</p><p class="source-note">Research window: 2020. ABS uses four-month periods; TAC claims differ from BITRE admissions.</p></details>${next("states", "Did every place follow?")}</div>
-    <div class="story-figure"><h3>Which months moved the total?</h3><p class="chart-guide">Compare each month with the same month in another year. Left means fewer hospitalisations; right means more.</p>${comparisons}<p class="comparison-caption">${state.comparison} minus ${state.baseline} · hospitalisations</p><div id="story-months" class="chart"></div><p class="finding" id="month-selection" aria-live="polite">${escape(largest.label)}: ${number(largest.before)} to ${number(largest.after)}; change ${number(largest.difference)} (${percent(largest.percent)}).</p><p class="source-note">Selected-year comparison: ${number(national.difference)} (${percent(national.percent)}) nationally. All 12 month differences reconcile to this total. Counts are not adjusted for travel exposure.</p>${actions("story-months")}</div>
+    <div class="story-figure"><h3>Which months moved the total?</h3><p class="chart-guide">Each row compares the same month in two years. The line joins the two counts; a point further right means more hospitalisations.</p>${comparisons}<p class="comparison-caption">Monthly hospitalisations · ${state.baseline} versus ${state.comparison}</p><p class="chart-key" aria-label="Year symbols"><span>○ ${state.baseline} (baseline)</span><span>■ ${state.comparison} (comparison)</span></p><div id="story-months" class="chart"></div><p class="finding" id="month-selection" aria-live="polite">${escape(largest.label)}: ${number(largest.before)} to ${number(largest.after)}; change ${number(largest.difference)} (${percent(largest.percent)}).</p><p class="source-note">Selected-year comparison: ${number(national.difference)} (${percent(national.percent)}) nationally. All 12 month differences reconcile to this total. Counts are not adjusted for travel exposure.</p>${actions("story-months")}</div>
   </section>
   <section class="story-section" id="states" tabindex="-1" aria-labelledby="states-title">
     <div class="story-copy"><p class="scope-label">Story finding · 2019 → 2020</p><h2 id="states-title">One national total.<br>Different local directions.</h2><p>In 2020, the national total fell, yet <strong>five of eight jurisdictions increased</strong>. A national total can hide a different local experience.</p><p>Select a place to open its full history in Explore.</p><details class="evidence-note" id="proof-states"><summary>Why compare places and groups?</summary><p>MUARC’s hospital-record analysis found different 2020 patterns for car occupants, cyclists and regional motorcyclists within Victoria. Queensland’s public-hospital report describes another timeline around easing restrictions.</p><p>These studies help interpret differences within their own settings; their populations cannot be pooled with BITRE counts.</p><p>${link(muarc, "MUARC Report 366, section 6.1")} · ${link("https://metronorth.health.qld.gov.au/jamieson-trauma-institute/qti/qti-0624", "Queensland Health report")}</p></details>${next("road-comparison", "Compare road-user groups")}</div>
@@ -140,11 +141,13 @@ export function renderStory(host, data, ledger, state, change, inspect) {
   );
   host.querySelector("#month-selection").textContent =
     `${month.label}: ${number(month.before)} to ${number(month.after)}; change ${number(month.difference)} (${percent(month.percent)}).`;
-  diverging(
+  monthlyDumbbell(
     host.querySelector("#story-months"),
     months,
-    "Same-month changes in hospitalisations",
+    `Monthly hospitalisations: ${state.baseline} versus ${state.comparison}`,
     {
+      baseline: state.baseline,
+      comparison: state.comparison,
       selected: month.label,
       select: (r) => {
         state.storyMonth = r.label;

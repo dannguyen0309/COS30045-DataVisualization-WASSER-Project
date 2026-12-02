@@ -66,7 +66,7 @@ export function refreshMotion(host=document){
   observer?.disconnect();
   document.querySelectorAll('.hero-scene').forEach(scene=>{if(!scene.dataset.prepared||reduce.matches)stopCrash(scene);});
   document.documentElement.dataset.motion=!reduce.matches?'on':'off';
-  const targets=[...host.querySelectorAll('#story-screen .story-copy,#story-screen .story-figure,#story-screen .chart,#story-screen .evidence-ending,#story-screen .hero-scene')];
+  const targets=[...host.querySelectorAll('#story-screen .story-copy,#story-screen .story-figure,#story-screen .chart,#story-screen .evidence-ending,#story-screen .hero-scene,#road-story-screen .story-copy,#road-story-screen .story-figure,#road-story-screen .chart,#road-story-screen .road-action')];
   observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){reveal(target);observer.unobserve(target);}}),{rootMargin:'0px 0px -8% 0px',threshold:0.08});
   for(const element of targets){
     const parent=element.closest('section[id]');

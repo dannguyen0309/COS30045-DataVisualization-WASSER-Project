@@ -38,12 +38,12 @@ export const AUDIENCES = {
   },
   government: {
     label: "Government",
-    preview: "Compare places and inspect published action evidence.",
+    preview: "Investigate road users and inspect published action evidence.",
     goal: "Connect findings with evidence",
     description:
-      "Compare places, examine research and distinguish published action evidence from local effectiveness.",
+      "Investigate road-user patterns, compare places and distinguish published action evidence from local effectiveness.",
     steps: [
-      "Compare the direction of change across jurisdictions.",
+      "Follow a road-user story and inspect its action evidence.",
       "Inspect the geographic and measurement limits.",
       "Read published options and the evidence needed for local assessment.",
     ],

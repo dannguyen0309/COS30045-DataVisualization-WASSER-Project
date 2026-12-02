@@ -128,7 +128,7 @@ export function bars(host, rows, label, callback, options = {}) {
         .attr("x", left)
         .attr("width", r.value === null ? 0 : Math.max(0, x(r.value) - left))
         .attr("height", 12)
-        .attr("fill", colors[i]);
+        .attr("fill", r.color || options.color || colors[i]);
       mark
         .append("text")
         .attr("x", width - 2)
@@ -248,7 +248,7 @@ export function lines(host, datasets, label, options = {}) {
         .datum(full.filter((r) => [2016, 2017].includes(r.year)))
         .attr("class", "recording-link")
         .attr("fill", "none")
-        .attr("stroke", colors[i])
+      .attr("stroke", set.color || colors[i])
         .attr("stroke-width", 2)
         .attr("stroke-dasharray", "5 4")
         .attr("d", line);
@@ -310,7 +310,7 @@ export function lines(host, datasets, label, options = {}) {
         points,
         (r) => options.select(r, set),
         (r) =>
-          `${set.label}, ${r.year}: ${options.percent ? `${r.total.toFixed(1)}%` : number(r.total)}${r.partial ? ", partial year" : ""}. ${options.selectLabel || "Activate for context."}`,
+          `${options.valueLabel ? options.valueLabel(r, set) : `${set.label}, ${r.year}: ${options.percent ? `${r.total.toFixed(1)}%` : number(r.total)}`}${r.partial ? ", partial year" : ""}. ${options.selectLabel || "Activate for context."}`,
       );
     else
       points
