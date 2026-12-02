@@ -13,10 +13,10 @@ export function renderSchool(host, data, ledger, state, inspect) {
   const $ = (selector) => host.querySelector(selector),
     descriptors = {};
   function card(id, title, note, full = false) {
-    return `<article class="card ${full ? "full" : ""}" id="card-${id}"><header><h2>${escape(title)}</h2>${chartInfo(id)}<button data-table="${id}">View data</button></header><div class="chart" id="${id}"></div><p class="finding" id="finding-${id}"></p><p class="source-note">${escape(note)}</p></article>`;
+    return `<article class="card ${full ? "full" : ""}" id="card-${id}"><header><h2>${escape(title)}</h2>${chartInfo(id)}<button data-table="${id}">Read the data</button></header><div class="chart" id="${id}"></div><p class="finding" id="finding-${id}"></p><p class="source-note">${escape(note)}</p></article>`;
   }
   function controls(parts) {
-    return `<details class="filters" ${matchMedia("(min-width:701px)").matches ? "open" : ""}><summary>Filters · ${state.screen === "national" ? state.schoolYear : state.screen === "states" ? state.stateYear : state.fnYear}</summary><div class="control-row">${parts.join("")}</div></details>`;
+    return `<details class="filters" ${matchMedia("(min-width:701px)").matches ? "open" : ""}><summary>Filters · ${state.screen === "national" ? `${state.schoolYear} · ${NATIONAL_BREAKDOWNS[state.breakdown]}` : state.screen === "states" ? `${state.stateYear} · ${escape(state.jurisdiction)}` : `${state.fnYear} · ${NATIONAL_BREAKDOWNS[state.fnBreakdown]}`}</summary><div class="control-row">${parts.join("")}</div></details>`;
   }
   function select(label, key, values, value) {
     return `<label>${escape(label)}<select data-field="${key}">${values.map(([v, l]) => `<option value="${escape(v)}" ${String(v) === String(value) ? "selected" : ""}>${escape(l)}</option>`).join("")}</select></label>`;
@@ -190,7 +190,7 @@ export function renderSchool(host, data, ledger, state, inspect) {
           state.fnBreakdown,
         ),
       ]) +
-      `<div class="chart-grid">${card("first-bars", `${state.fnBreakdown} · ${state.fnYear}`, "BITRE · Suppression is unavailable, never zero. Shares describe recorded admissions, not population risk.", true)}</div><p id="first-coverage" class="finding"></p>`;
+      `<div class="chart-grid">${card("first-bars", `${NATIONAL_BREAKDOWNS[state.fnBreakdown]} · ${state.fnYear}`, "BITRE · Suppression is unavailable, never zero. Shares describe recorded admissions, not population risk.", true)}</div><p id="first-coverage" class="finding"></p>`;
     const labels = ["First Nations peoples", "Non-Indigenous Australians"];
     const raw = data.firstNations.breakdowns[state.fnBreakdown].filter(
       (r) => r.year === state.fnYear,

@@ -4,6 +4,24 @@ import { evidenceMedia, eventImages, sourceImages } from "./evidence-media.js";
 import { actionEvidence, ACTION_EVIDENCE } from "./action-evidence.js";
 import { EVENT_KINDS } from "./context.js";
 import { lines, escape, number, table } from "./charts.js";
+const exportLabels = {
+  "bitre-annual.csv": "Primary national annual totals, 2011–2021",
+  "bitre-road-users.csv": "National road user and sex counts",
+  "comparison-year-school.csv":
+    "Primary publication: selected comparison years",
+  "comparison-year-updated.csv":
+    "Data Hub publication: selected comparison years",
+  "first-t1.csv": "Published status-group annual control totals",
+  "first-age-annual.csv": "Status groups by age and year",
+  "first-remoteness-annual.csv": "Status groups by remoteness and year",
+  "first-road-user-annual.csv": "Status groups by road user and year",
+  "national-age.csv": "National counts by age and year",
+  "national-month.csv": "National counts by month and year",
+  "national-remoteness.csv": "National counts by residence remoteness and year",
+  "national-sex.csv": "National counts by sex and year",
+  "state-overview-annual.csv": "Annual jurisdiction counts by residence",
+  "update-annual.csv": "Separate Data Hub annual totals, 2017–2023",
+};
 export function renderMethods(host, data, research, ledger, state) {
   const sources = [
     ...new Map(
@@ -23,12 +41,12 @@ export function renderMethods(host, data, research, ledger, state) {
   host.innerHTML = `<div class="reading-header"><h1>Follow the evidence.</h1><p>What the numbers measure, how they reached the charts, and how far an explanation can go.</p></div>
   <div class="methods-layout"><nav aria-label="Methods sections"><a href="#measure">The measure</a><a href="#provenance">Data journey</a><a href="#versions">Dataset versions</a><a href="#research">Research & action</a><a href="#references">Sources</a></nav><div>
   <section id="measure"><h2>Hospitalisations are episodes of care.</h2><p>The primary dataset is BITRE’s September 2023 publication for calendar years 2011–2021, sourced from AIHW hospital records. It covers confirmed admissions for road traffic injury, excluding in-hospital deaths under the published inclusion rules.</p><p>Counts are not crashes, unique people, population-adjusted rates or risk per journey. State and remoteness refer to residence. Age bands have unequal widths. First Nations suppression and incomplete coverage remain visible.</p><p>Victoria’s separate case study uses police-recorded injured persons and distinct crashes, not confirmed admissions. Its 2026 snapshot ends on 28 March. Its map is supplementary and never added to BITRE totals.</p><p>Recording changes affect comparability: Victoria from July 2012; NSW from June 2017. The primary line leaves the 2012 connector absent and marks the 2016–2017 connector as dashed.</p></section>
-  <section id="provenance"><h2>From source to screen.</h2><ol class="data-journey"><li><strong>Published workbooks.</strong> National, jurisdiction and First Nations tables retain their own dimensions and definitions.</li><li><strong>Native KNIME workflow.</strong> The preserved 244-node workflow contains source data, processing and exports.</li><li><strong>Verified CSV exports.</strong> Fourteen export hashes are checked against the browser sidecar. No unsupported joins or imputed suppressed values.</li><li><strong>D3 charts.</strong> Browser calculations are descriptive differences and explicitly defined proportions. Values can be checked in chart tables and native downloads.</li></ol><details id="native-downloads"><summary>Download the native CSV exports</summary><ul>${
+  <section id="provenance"><h2>From source to screen.</h2><ol class="data-journey"><li><strong>Published workbooks.</strong> National, jurisdiction and First Nations tables retain their own dimensions and definitions.</li><li><strong>Native KNIME workflow.</strong> The preserved 244-node workflow contains source data, processing and exports.</li><li><strong>Verified CSV exports.</strong> Fourteen export hashes are checked against the browser sidecar. No unsupported joins or imputed suppressed values.</li><li><strong>D3 charts.</strong> Browser calculations are descriptive differences and explicitly defined proportions. Values can be checked in chart tables and native downloads.</li></ol><details id="native-downloads"><summary>Download the native CSV exports</summary><ul class="native-exports">${
     data
       ? Object.keys(data.sourceHashes)
           .map(
             (name) =>
-              `<li><a href="/data/v12/${escape(name)}" download>${escape(name)}</a></li>`,
+              `<li><a href="/data/v12/${escape(name)}" download>${escape(exportLabels[name] || name)}</a><small>${escape(name)}</small></li>`,
           )
           .join("")
       : "<li>Data is still loading or unavailable. Reload to retry.</li>"
@@ -48,7 +66,7 @@ export function renderMethods(host, data, research, ledger, state) {
       )
       .join("") || "<p>Event research is unavailable. Reload to retry.</p>"
   }</section>
-  <section id="references"><h2>Read the original sources.</h2><p>Research passages were checked on 25 November 2026; earlier source access dates are preserved below. Sources retain their original measures and periods.</p>${sources.map((s) => `<details class="reference"><summary>${escape(s.title)}</summary>${evidenceMedia([sourceImages[s.id]])}<p><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">Open original source</a></p><p>${escape(s.locator)} · accessed ${escape(s.accessedAt)}</p>${s.populationMeasure ? `<p>${escape(s.geography)} · ${escape(s.period)} · ${escape(s.populationMeasure)}</p>` : ""}</details>`).join("") || "<p>Research sources are unavailable. Numeric charts can still be explored. Reload to retry.</p>"}<p><a href="https://discover.data.vic.gov.au/dataset/crash-stats-data-extract" target="_blank" rel="noopener noreferrer">Victoria crash statistics</a> · ABS ASGS 2021 boundary attribution: CC BY 4.0 · optional OpenStreetMap basemap attribution is shown on the map.</p></section>
+  <section id="references"><h2>Read the original sources.</h2><p>Research passages were checked on 25 November 2026; earlier source access dates are preserved below. Sources retain their original measures and periods.</p>${sources.length ? `<ul class="source-index">${sources.map((s) => `<li class="reference"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} &middot; accessed ${escape(s.accessedAt)}</p>${s.populationMeasure ? `<p class="source-note">${escape(s.geography)} &middot; ${escape(s.period)} &middot; ${escape(s.populationMeasure)}</p>` : ""}<details><summary>Related illustration and credits</summary>${evidenceMedia([sourceImages[s.id]])}</details></li>`).join("")}</ul>` : "" || "<p>Research sources are unavailable. Numeric charts can still be explored. Reload to retry.</p>"}<p><a href="https://discover.data.vic.gov.au/dataset/crash-stats-data-extract" target="_blank" rel="noopener noreferrer">Victoria crash statistics</a> · ABS ASGS 2021 boundary attribution: CC BY 4.0 · optional OpenStreetMap basemap attribution is shown on the map.</p></section>
   <section><h2>About this project</h2><p>WASSER · COS30045 Data Visualisation · Nguyen Ngoc Lam Dan and Pham Tran Anh Duy. GenAI assisted coding, research and drafting; source values are checked against native outputs. No AI-generated advice runs on this website. Accessibility includes keyboard and touch selection, tables, visible focus and reduced motion.</p></section></div></div>`;
   if (data && state.showVersions) {
     const target = host.querySelector("#version-charts");

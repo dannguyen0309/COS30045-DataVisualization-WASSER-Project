@@ -51,10 +51,31 @@ export function bars(host, rows, label, callback, options = {}) {
   }
   const series = [...new Set(rows.map((r) => r.series || ""))],
     labels = [...new Set(rows.map((r) => r.label))];
-  const rowHeight = Math.max(45, series.length * 18 + 25),
-    height = labels.length * rowHeight + 35;
+  const compact = host.clientWidth < 520;
+  const step = 32;
+  let offset = 0;
+  const layout = labels.map((name) => {
+    const words = name.split(" "),
+      textLines = [""];
+    const maxChars = compact ? Math.floor(host.clientWidth / 7) : 27;
+    for (const word of words) {
+      if (textLines.at(-1) && (textLines.at(-1) + " " + word).length > maxChars)
+        textLines.push(word);
+      else
+        textLines[textLines.length - 1] += (textLines.at(-1) ? " " : "") + word;
+    }
+    const values = series
+      .map((s) => rows.find((r) => r.label === name && (r.series || "") === s))
+      .filter(Boolean);
+    const labelHeight = compact ? textLines.length * 16 + 8 : 0;
+    const result = { name, textLines, values, labelHeight, offset };
+    offset +=
+      Math.max(textLines.length * 16, labelHeight + values.length * step) + 18;
+    return result;
+  });
+  const height = offset + 40;
   const { svg, width } = svgFor(host, height, label),
-    left = Math.min(210, width * 0.45),
+    left = compact ? 8 : Math.min(210, width * 0.35),
     right = 76;
   const format = options.percent
     ? (v) => (v === null ? "Unavailable" : v.toFixed(1) + "%")
@@ -77,40 +98,33 @@ export function bars(host, rows, label, callback, options = {}) {
     );
   const groups = svg
     .selectAll("g.bar-row")
-    .data(labels)
+    .data(layout)
     .join("g")
     .attr("class", "bar-row")
-    .attr("transform", (_, i) => `translate(0,${i * rowHeight + 8})`);
-  groups.each(function (name) {
-    const group = d3.select(this),
-      words = name.split(" ");
-    let lines = [""];
-    for (const word of words) {
-      if (
-        (lines.at(-1) + " " + word).length > Math.max(12, Math.floor(left / 7))
-      )
-        lines.push(word);
-      else lines[lines.length - 1] += (lines.at(-1) ? " " : "") + word;
-    }
+    .attr("transform", (d) => `translate(0,${d.offset + 8})`);
+  groups.each(function ({ textLines, values, labelHeight }) {
+    const group = d3.select(this);
     group
       .append("text")
       .attr("class", "category")
       .selectAll("tspan")
-      .data(lines)
+      .data(textLines)
       .join("tspan")
       .attr("x", 0)
       .attr("y", (_, i) => 12 + i * 14)
       .text((d) => d);
-    for (const [i, s] of series.entries()) {
-      const r = rows.find((d) => d.label === name && (d.series || "") === s);
-      if (!r) continue;
+    for (const [slot, r] of values.entries()) {
+      const s = r.series || "",
+        i = series.indexOf(s);
       const mark = group
         .append("g")
         .datum(r)
         .attr("data-item", r.label + (s ? " | " + s : ""))
-        .attr("transform", `translate(0,${i * 18 + 2})`);
+        .attr("data-series", s)
+        .attr("transform", `translate(0,${labelHeight + slot * step + 2})`);
       mark
         .append("rect")
+        .attr("class", "data-bar")
         .attr("x", left)
         .attr("width", r.value === null ? 0 : Math.max(0, x(r.value) - left))
         .attr("height", 12)
@@ -123,16 +137,17 @@ export function bars(host, rows, label, callback, options = {}) {
         .text(format(r.value));
       mark
         .append("rect")
+        .attr("class", "bar-hit")
         .attr("x", left)
-        .attr("y", -5)
+        .attr("y", -7)
         .attr("width", width - left)
-        .attr("height", 26)
+        .attr("height", 30)
         .attr("fill", "transparent");
       activate(
         mark,
         callback,
         (d) =>
-          `${d.label}${s ? ", " + s : ""}: ${format(d.value)}. Activate to inspect.`,
+          `${d.label}${s ? ", " + s : ""}: ${format(d.value)}. ${options.actionLabel || "Activate to inspect."}`,
       );
     }
   });
@@ -254,6 +269,14 @@ export function lines(host, datasets, label, options = {}) {
       .attr("fill", (r) => (r.partial ? "white" : set.color || colors[i]))
       .attr("stroke", set.color || colors[i]);
     points.append("circle").attr("r", 15).attr("fill", "transparent");
+    points
+      .filter((r) => r.partial)
+      .append("text")
+      .attr("class", "partial-label")
+      .attr("x", -8)
+      .attr("y", -20)
+      .attr("text-anchor", "end")
+      .text((r) => options.partialLabel || `${r.year} · partial year`);
     const first = set.rows.find(
       (row) => row.year === domain[0] && row.total !== null,
     );

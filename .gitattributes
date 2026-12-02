@@ -1,2 +1,4 @@
 # Preserve native export bytes for KNIME/website hash reconciliation on Windows.
 /public/data/** -text
+# Original diagrams have recorded hashes; preserve their canonical LF bytes too.
+/public/media/*.svg -text

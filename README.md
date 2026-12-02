@@ -2,6 +2,8 @@
 
 COS30045 student project. WASSER v1.3 data story using vanilla JavaScript, D3, Leaflet and Vite.
 
+Local refinement, 29 November 2026: the approved Stark audit repairs are implemented for review. Grouped-bar targets no longer overlap; mobile categories sit above wider plots. Fixed story findings and custom year comparisons have separate scope labels. Evidence precedes optional illustrations, and the remembered reading guide is collapsible. Victoria uses fixed-size, keyboard-accessible count badges and a geographic table of distinct crashes; lighting counts and serious-fraction tables remain separate. These local changes have not yet been pushed or deployed.
+
 ## Run locally
 
 Requires Node.js 22.20 or newer within the Node 22 release line.
@@ -47,7 +49,7 @@ Project/
 +-- README.md
 ```
 
-Git uses an allowlist. Raw datasets, old workflows, scripts, tests, course documents, planning, evidence, participant records, environment files, caches and dependencies stay local. The web assets and KNIME package contain the data needed to use this distribution. Do not use git add -f to bypass the boundary. Local preparation paths retain their existing locations for reproducibility.
+Git uses an allowlist. Raw datasets, old workflows, scripts, tests, course documents, planning, evidence, participant records, environment files, caches and dependencies stay local. README is the only Markdown document included. The web assets and KNIME package contain the data needed to use this distribution. Git preserves native data and original SVG bytes for provenance checks. Do not use git add -f to bypass the boundary. Local preparation paths retain their existing locations for reproducibility.
 
 ## KNIME submission
 

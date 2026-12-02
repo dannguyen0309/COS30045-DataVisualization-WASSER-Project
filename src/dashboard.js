@@ -3,7 +3,7 @@
 import "./dashboard.css";
 import "./motion.css";
 import { initMotion, refreshMotion, playPanel } from "./motion.js";
-import { evidenceMedia, topicImages, sourceImages } from "./evidence-media.js";
+import { evidenceMedia, topicImages } from "./evidence-media.js";
 import { initChartTooltip } from "./tooltip.js";
 import { renderSchool } from "./school.js";
 import { renderStory } from "./story.js";
@@ -63,7 +63,7 @@ $("#app").innerHTML =
     )}</nav><div class="page-title"><h2 id="screen-title"></h2><button id="reset-screen">Reset this view</button></div><div id="workspace"><section id="school-screen" aria-label="BITRE hospitalisations"><p role="status">Loading native KNIME aggregates…</p></section><section id="victoria-screen" hidden aria-label="Victoria police injury case study"></section></div><p class="page-note">Primary dataset: BITRE · 2011–2021 · September 2023 publication. Version comparison is in Sources & methods. Victoria uses a separate police injury measure.</p></section>
 <section id="methods-screen" hidden aria-label="Sources and methods"></section><p id="research-status" role="status" hidden></p></main>
 <footer class="site-footer"><a class="brand" href="#view=story" data-view="story">WASSER</a><p>Making recorded road injury easier to understand.<br>COS30045 · Team WASSER · Historical data, 2011–2021</p><button data-view="methods">Sources, methods & attribution</button></footer>
-<dialog id="inspector" aria-labelledby="context-title"><button id="close-context" class="dialog-close" aria-label="Close evidence">${closeIcon}</button><h2 id="context-title" tabindex="-1" aria-live="polite"></h2><div id="context-content"></div></dialog>
+<dialog id="inspector" aria-labelledby="context-title"><div class="inspector-heading"><button id="close-context" class="dialog-close" aria-label="Close evidence">${closeIcon}</button><h2 id="context-title" tabindex="-1" aria-live="polite"></h2></div><div id="context-content"></div></dialog>
 <dialog id="audience-dialog" aria-labelledby="audience-title"><button class="dialog-close" data-close="audience-dialog" aria-label="Close reading guide">${closeIcon}</button><h2 id="audience-title">Where shall we start?</h2><p>Explore Australian road injury hospitalisations. Choose a starting point; all data stays available.</p><button type="button" id="skip-audience" class="text-button">Skip and read the story</button><form id="audience-form"><fieldset><legend>Your purpose</legend>${Object.entries(
     AUDIENCES,
   )
@@ -73,7 +73,7 @@ $("#app").innerHTML =
     )
     .join(
       "",
-    )}</fieldset><button type="submit" class="primary">Show my reading path</button></form></dialog>
+    )}</fieldset><button type="submit" class="primary">Start with this perspective</button></form></dialog>
 <dialog id="data-dialog" aria-labelledby="data-title"><button class="dialog-close" data-close="data-dialog" aria-label="Close data table">${closeIcon}</button><h2 id="data-title"></h2><div id="data-content"></div><button id="download-data">Download table CSV</button></dialog>`;
 const hideChartTooltip = initChartTooltip();
 initMotion();
@@ -153,8 +153,17 @@ function refreshContext() {
           String(r[1]) === state.item.split(" | ")[1]),
     );
   $("#context-title").textContent = d.title;
+  const illustrations = d.media?.length
+    ? d.media
+    : [
+        d.topic === "road-user" &&
+        chosen &&
+        !/^(Pedal cyclist|Bicyclist)/i.test(String(chosen[0]))
+          ? "measure"
+          : topicImages[d.topic],
+      ];
   $("#context-content").innerHTML =
-    `<h3>What the data shows</h3><p>${escape(d.finding)}</p>${chosen ? `<dl class="selection-details">${chosen.map((v, i) => `<div><dt>${escape(d.headers[i] || "Value")}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>` : ""}${evidenceMedia(d.media?.length ? d.media : [topicImages[d.topic]])}<h3>Evidence and interpretation</h3><p>${escape(d.context || topic?.context || "Research context is unavailable. Chart values remain traceable to the native export.")}</p><h3>How far this applies</h3><p>${escape(d.limits || topic?.limits || "Counts are descriptive; they do not establish individual risk or an intervention effect.")}</p>${sources.map((s) => `<details class="panel-source"><summary>${escape(s.title)}</summary>${evidenceMedia([sourceImages[s.id]])}<p class="source-note"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">Read original source</a><br>${escape(s.locator)} · accessed ${escape(s.accessedAt)}${s.period ? `<br>${escape(s.geography)} · ${escape(s.period)} · ${escape(s.populationMeasure)}` : ""}</p></details>`).join("")}`;
+    `<h3>${chosen ? "Your selection" : "What the data shows"}</h3>${chosen ? `<dl class="selection-details">${chosen.map((v, i) => `<div><dt>${escape(d.headers[i] || "Value")}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>` : `<p class="inspector-finding">${escape(d.finding)}</p>`}<h3>Evidence and interpretation</h3><p>${escape(d.context || topic?.context || "Research context is unavailable. Chart values remain traceable to the native export.")}</p><h3>How far this applies</h3><p>${escape(d.limits || topic?.limits || "Counts are descriptive; they do not establish individual risk or an intervention effect.")}</p><h3>Original sources</h3>${sources.map((s) => `<div class="panel-source"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} · accessed ${escape(s.accessedAt)}${s.period ? `<br>${escape(s.geography)} · ${escape(s.period)} · ${escape(s.populationMeasure)}` : ""}</p></div>`).join("")}<details class="related-illustration"><summary>View related illustration and credits</summary>${evidenceMedia(illustrations)}</details>`;
   const presentation = matchMedia("(min-width:701px)").matches
     ? "sidebar"
     : "sheet";
@@ -268,6 +277,7 @@ function render() {
             refreshContext();
           })
           .catch((e) => {
+            $("#victoria-screen").setAttribute("aria-busy", "false");
             $("#victoria-screen").innerHTML =
               `<p role="alert">${escape(e.message)}</p><button id="retry-victoria">Retry Victoria</button>`;
             $("#retry-victoria").onclick = () => {
@@ -305,6 +315,7 @@ function render() {
             `#${state.view === "explore" ? "explore-view" : "methods-screen"} .reading-header`,
           );
     target?.insertAdjacentHTML("afterend", audienceGuide(state.mode));
+    if (disclosures.includes("reading-path")) $("#reading-path").open = true;
     $("#reading-path-title")?.setAttribute("tabindex", "-1");
   }
   updateHeaderOffset();
@@ -318,8 +329,7 @@ function render() {
     document
       .querySelector(`[data-story-field="${CSS.escape(storyField)}"]`)
       ?.focus({ preventScroll: true });
-  const canRestoreChartFocus =
-    !$("#inspector").open || !$("#inspector").matches(":modal");
+  const canRestoreChartFocus = !$("#inspector").open;
   if (point?.parent && canRestoreChartFocus)
     document
       .querySelector(
@@ -339,7 +349,15 @@ function viewData(key) {
   currentTable = d;
   $("#data-title").textContent = d.title;
   $("#data-content").innerHTML =
+    (d.tableNote ? `<p class="table-note">${escape(d.tableNote)}</p>` : "") +
     table(d.headers, d.csv, d.title) +
+    (d.extraTables || [])
+      .map(
+        (extra, i) =>
+          table(extra.headers, extra.rows, extra.title) +
+          `<button data-extra-download="${i}">Download fraction table CSV</button>`,
+      )
+      .join("") +
     (d.native
       ? `<p><a download href="/data/v12/${escape(d.native)}">Download original native KNIME CSV</a></p>`
       : "");
@@ -347,8 +365,17 @@ function viewData(key) {
 }
 $("#download-data").onclick = () => {
   if (!currentTable) return;
+  downloadTable(currentTable.headers, currentTable.csv, "wasser-selection.csv");
+};
+$("#data-content").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-extra-download]");
+  const extra =
+    button && currentTable?.extraTables?.[Number(button.dataset.extraDownload)];
+  if (extra) downloadTable(extra.headers, extra.rows, "wasser-fractions.csv");
+});
+function downloadTable(headers, rows, filename) {
   const quote = (v) => '"' + String(v).replaceAll('"', '""') + '"';
-  const csv = [currentTable.headers, ...currentTable.csv]
+  const csv = [headers, ...rows]
     .map((r) => r.map(quote).join(","))
     .join("\r\n");
   const url = URL.createObjectURL(
@@ -356,10 +383,10 @@ $("#download-data").onclick = () => {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "wasser-selection.csv";
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
+}
 $("#school-screen").addEventListener("change", (e) => {
   if (e.target.dataset.field)
     change({
@@ -536,15 +563,18 @@ $("#audience-form").onsubmit = (event) => {
   showReadingPath = true;
   $("#audience-dialog").close();
   change(audienceRoute(mode));
-  $("#reading-path-title")?.scrollIntoView({ block: "start" });
-  $("#reading-path-title")?.focus({ preventScroll: true });
+  const guide = $("#reading-path > summary");
+  guide?.scrollIntoView({ block: "start" });
+  guide?.focus({ preventScroll: true });
 };
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-reading-path]");
   if (!button) return;
   const route = audienceRoute(state.mode, Number(button.dataset.readingPath));
   change(route);
-  const target = document.getElementById(route.chapter || route.methodSection || "screen-title");
+  const target = document.getElementById(
+    route.chapter || route.methodSection || "screen-title",
+  );
   if (target) {
     target.setAttribute("tabindex", "-1");
     target.scrollIntoView({ block: "start" });

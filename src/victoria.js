@@ -1,16 +1,20 @@
-// GenAI-assisted. Reuses the validated person filters, distinct-crash summary and capped map bins.
+// GenAI-assisted. Stark audit: equivalent geographic tables, explicit map counts,
+// partial-year labels and shared summaries preserve the original data definitions.
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   DEFAULT_FILTERS,
   filterRecords,
   summarize,
+  groupCounts,
+  geographicCounts,
   validateFilters,
 } from "./data.js";
 import { evidenceMedia } from "./evidence-media.js";
 import { bars, lines, escape, number, table, chartInfo } from "./charts.js";
 
 export async function mountVictoria(host, getState, change, inspect, viewData) {
+  host.setAttribute("aria-busy", "true");
   host.innerHTML = '<p role="status">Loading the local Victoria snapshot…</p>';
   const response = await fetch("/data/victoria.json");
   if (!response.ok)
@@ -21,7 +25,12 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
   let state = getState(),
     map,
     markers,
-    lgaLayer;
+    lgaLayer,
+    selectedKey,
+    selectedRows,
+    selectedSummary,
+    trendKey,
+    trendYears;
   const $ = (selector) => host.querySelector(selector);
   const fields = {
     year: "Year",
@@ -30,8 +39,13 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     severity: "Injury classification",
     lighting: "Light condition",
   };
+  const severityLabels = {
+    nonfatal: "Non-fatal injuries",
+    serious: "Serious injuries",
+    all: "All injury classifications",
+  };
   host.innerHTML = `<p class="source-note">Victoria police-recorded injured persons · ${escape(data.dateRange.join(" to "))} · ${data.partialYear} is partial. Different measure from BITRE hospitalisations.</p>
-    <div class="victoria-intro"><div><h3>From the national trend to recorded locations.</h3><p>This separate case study explores where police recorded crashes involving injured people in Victoria. Use the map, road-user comparison and timeline together.</p><p class="source-note">The photograph illustrates Melbourne. Filters update the data, not the photograph.</p></div>${evidenceMedia(["victoria"])}</div><details class="filters" id="vic-filters"><summary>Filters <span id="vic-selection"></span></summary><form id="filters">${Object.entries(
+    <details class="case-context" id="victoria-context"><summary>About this case study and its illustration</summary><div class="victoria-intro"><div><h3>From the national trend to recorded locations.</h3><p>This separate case study explores where police recorded crashes involving injured people in Victoria. Use the map, road-user comparison and timeline together.</p><p class="source-note">The photograph illustrates Melbourne. Filters update the data, not the photograph.</p></div>${evidenceMedia(["victoria"])}</div></details><details class="filters" id="vic-filters"><summary>Filters <span id="vic-selection"></span></summary><form id="filters">${Object.entries(
       fields,
     )
       .map(
@@ -41,9 +55,9 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       .join(
         "",
       )}<label>Breakdown<select name="vicBreakdown"><option value="road-user">Road user</option><option value="lighting">Lighting comparison</option></select></label><button type="reset">Reset Victoria</button></form></details>
-    <p id="vic-summary" class="finding"></p><div class="chart-grid"><article class="card"><header><h2>Recorded crashes by location</h2>${chartInfo("vic-map", "About this map")}<button data-data="vic-map">View data</button></header><div class="map-toolbar"><button id="all-areas">All areas</button><button id="fit-map">Fit selection</button><label><input type="checkbox" id="street-tiles"> Street basemap</label></div><div id="vic-map" aria-label="Victoria map of distinct recorded crashes"></div><p id="map-scale-note" class="source-note"></p><p id="map-coverage" class="source-note"></p></article>
-    <article class="card"><header><h2 id="vic-break-title">Recorded injured persons by road user</h2>${chartInfo("vic-breakdown", "About this chart")}<button data-data="vic-breakdown">View data</button></header><div id="road-user-chart" class="chart"></div><div id="lighting-fractions"></div><p class="source-note">Counts are not exposure-adjusted risk. Select a bar to toggle its filter.</p></article>
-    <article class="card full"><header><h2>Injured persons across recorded years</h2>${chartInfo("vic-trend", "About this chart")}<button data-data="vic-trend">View data</button></header><div id="victoria-trend" class="chart"></div><p class="source-note">Year filter relaxed for this trend; other filters apply. Partial final year is an unconnected point.</p></article></div>`;
+    <div id="vic-active-filters" class="active-filters" aria-label="Active filters"></div><p id="vic-summary" class="finding" role="status">Preparing map and comparisons...</p><div class="chart-grid"><article class="card"><header><h2>Recorded crashes by location</h2>${chartInfo("vic-map", "About this map")}<button data-data="vic-map">Read the data</button></header><div class="map-toolbar"><button id="all-areas">All areas</button><button id="fit-map">Fit selection</button><label><input type="checkbox" id="street-tiles"> Street basemap</label></div><div id="vic-map" aria-label="Victoria map of distinct recorded crashes"></div><p id="map-scale-note" class="source-note"></p><p id="map-coverage" class="source-note"></p></article>
+    <article class="card"><header><h2 id="vic-break-title">Recorded injured persons by road user</h2>${chartInfo("vic-breakdown", "About this chart")}<button data-data="vic-breakdown">Read the data</button></header><div id="road-user-chart" class="chart"></div><div id="lighting-fractions"></div><p class="source-note">Counts are not exposure-adjusted risk. Select a bar to toggle its filter.</p></article>
+    <article class="card full"><header><h2>Injured persons across recorded years</h2>${chartInfo("vic-trend", "About this chart")}<button data-data="vic-trend">Read the data</button></header><div id="victoria-trend" class="chart"></div><p class="source-note">Year filter relaxed for this trend; other filters apply. Partial final year is an unconnected point.</p></article></div>`;
   const options = {
     year: [
       "All",
@@ -61,7 +75,7 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     $(`#${key}`).innerHTML = values
       .map(
         (v) =>
-          `<option value="${escape(v)}">${v === "All" ? { year: "All years", lga: "All areas", roadUser: "All road users", lighting: "All light conditions" }[key] : escape(v)}${key === "year" && Number(v) === data.partialYear ? " (partial)" : ""}</option>`,
+          `<option value="${escape(v)}">${key === "severity" ? severityLabels[v] : v === "All" ? { year: "All years", lga: "All areas", roadUser: "All road users", lighting: "All light conditions" }[key] : escape(v)}${key === "year" && Number(v) === data.partialYear ? " (partial)" : ""}</option>`,
       )
       .join("");
   const applyFilters = (patch) =>
@@ -76,6 +90,11 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     change({ filters: { ...DEFAULT_FILTERS }, vicBreakdown: "road-user" });
   });
   host.addEventListener("click", (e) => {
+    const clear = e.target.closest("[data-clear-filter]");
+    if (clear) {
+      applyFilters({ [clear.dataset.clearFilter]: "All" });
+      $("#vic-filters summary").focus({ preventScroll: true });
+    }
     const d = e.target.closest("[data-data]");
     if (d) viewData(d.dataset.data);
   });
@@ -97,9 +116,9 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
           normalizeLga(layer.feature.properties.lga_name_2021 || "") ===
           normalizeLga(state.filters.lga),
       );
-    const points = summarize(
-      filterRecords(data.records, state.filters),
-    ).locations.filter((r) => r.lat !== null && r.lng !== null);
+    const points = (selectedSummary?.locations || []).filter(
+      (r) => r.lat !== null && r.lng !== null,
+    );
     const bounds =
       area?.getBounds() ||
       (points.length
@@ -163,43 +182,63 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     applyFilters({ lga: "All" });
     fitSelection();
   });
-  function drawPoints(rows) {
+  function drawPoints(locations) {
     markers.clearLayers();
     const bins = new Map(),
-      visible = map.getBounds();
-    for (const row of summarize(rows).locations) {
+      visible = map.getBounds(),
+      size = map.getSize();
+    // Grid-centred badges stay separated; representative positions are not crash sites.
+    const columns = Math.max(1, Math.floor(size.x / 64)),
+      rows = Math.max(1, Math.floor(size.y / 64));
+    const cellWidth = size.x / columns,
+      cellHeight = size.y / rows;
+    for (const row of locations) {
       if (
         row.lat === null ||
         row.lng === null ||
         !visible.contains([row.lat, row.lng])
       )
         continue;
-      const p = map.latLngToContainerPoint([row.lat, row.lng]),
-        key = `${Math.floor(p.x / 23)},${Math.floor(p.y / 23)}`;
-      const bin = bins.get(key) || { lat: 0, lng: 0, count: 0 };
-      bin.lat += row.lat;
-      bin.lng += row.lng;
+      const p = map.latLngToContainerPoint([row.lat, row.lng]);
+      const col = Math.max(
+        0,
+        Math.min(columns - 1, Math.floor(p.x / cellWidth)),
+      );
+      const gridRow = Math.max(
+        0,
+        Math.min(rows - 1, Math.floor(p.y / cellHeight)),
+      );
+      const key = `${col},${gridRow}`;
+      const bin = bins.get(key) || {
+        point: [(col + 0.5) * cellWidth, (gridRow + 0.5) * cellHeight],
+        count: 0,
+      };
       bin.count++;
       bins.set(key, bin);
     }
     for (const bin of bins.values())
-      L.circleMarker([bin.lat / bin.count, bin.lng / bin.count], {
-        radius: 3 + Math.min(12, Math.sqrt(bin.count)),
-        fillColor: "#2456d6",
-        color: "#fff",
-        weight: 1,
-        fillOpacity: 0.75,
+      L.marker(map.containerPointToLatLng(bin.point), {
+        icon: L.divIcon({
+          className: "crash-cluster",
+          html: `<span>${number(bin.count)}</span>`,
+          iconSize: [44, 32],
+          iconAnchor: [22, 16],
+        }),
+        keyboard: true,
+        title: `${number(bin.count)} distinct recorded crashes in this map group`,
       })
         .bindTooltip(
           `${number(bin.count)} recorded crashes in this screen-space group`,
         )
+        .bindPopup(
+          `${number(bin.count)} distinct recorded crashes in this screen-space cell. Its badge is at the cell centre, not an individual crash site. Use Read the data for counts by recorded LGA.`,
+          { autoPan: false },
+        )
         .addTo(markers);
     $("#map-scale-note").textContent =
-      "Circle radii are capped at 4–15px. Area is not proportional to count; tooltips show exact distinct crashes.";
+      "Each fixed-size badge shows the exact distinct-crash count in a screen-space group. Groups and approximate centres change with zoom; badge size does not encode count or risk.";
   }
-  map.on("moveend zoomend", () =>
-    drawPoints(filterRecords(data.records, state.filters)),
-  );
+  map.on("moveend zoomend", () => drawPoints(selectedSummary?.locations || []));
   let lastArea,
     descriptors = {};
   function update() {
@@ -212,13 +251,46 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     for (const [key, value] of Object.entries(state.filters))
       $(`#${key}`).value = value;
     $("#filters [name=vicBreakdown]").value = state.vicBreakdown;
-    const rows = filterRecords(data.records, state.filters),
-      summary = summarize(rows),
-      allYears = summarize(
-        filterRecords(data.records, { ...state.filters, year: "All" }),
-      );
-    const selection = `${state.filters.year} · ${state.filters.lga} · ${state.filters.roadUser} · ${state.filters.severity} · ${state.filters.lighting}`;
+    const key = JSON.stringify(state.filters);
+    if (key !== selectedKey) {
+      selectedRows = filterRecords(data.records, state.filters);
+      selectedSummary = summarize(selectedRows);
+      selectedKey = key;
+    }
+    const rows = selectedRows,
+      summary = selectedSummary;
+    const trendFilters = { ...state.filters, year: "All" },
+      nextTrendKey = JSON.stringify(trendFilters);
+    if (trendKey !== nextTrendKey) {
+      trendYears = groupCounts(
+        filterRecords(data.records, trendFilters),
+        "year",
+      ).sort((a, b) => a.label - b.label);
+      trendKey = nextTrendKey;
+    }
+    const allLabel = {
+      year: "All years",
+      lga: "All areas",
+      roadUser: "All road users",
+      lighting: "All light conditions",
+    };
+    const selection = Object.entries(state.filters)
+      .map(([key, value]) =>
+        key === "severity"
+          ? severityLabels[value]
+          : value === "All"
+            ? allLabel[key]
+            : value,
+      )
+      .join(" · ");
     $("#vic-selection").textContent = selection;
+    $("#vic-active-filters").innerHTML = Object.entries(state.filters)
+      .filter(([key, value]) => key !== "severity" && value !== "All")
+      .map(
+        ([key, value]) =>
+          `<button class="filter-chip" data-clear-filter="${key}" aria-label="Clear ${fields[key]}: ${escape(value)}">${fields[key]}: ${escape(value)} <span aria-hidden="true">×</span></button>`,
+      )
+      .join("");
     const finding = `${number(summary.persons)} recorded injured persons in ${number(summary.crashes)} distinct crashes; ${number(summary.serious)} serious. ${selection}.`;
     $("#vic-summary").textContent = summary.persons
       ? finding
@@ -255,12 +327,18 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
               ? "All"
               : r.label,
         }),
+      { actionLabel: "Activate to toggle this filter." },
     );
-    const nonfatal = filterRecords(data.records, {
-      ...state.filters,
-      severity: "nonfatal",
-      lighting: "All",
-    });
+    const nonfatal = !lighting
+      ? []
+      : state.filters.severity === "nonfatal" &&
+          state.filters.lighting === "All"
+        ? rows
+        : filterRecords(data.records, {
+            ...state.filters,
+            severity: "nonfatal",
+            lighting: "All",
+          });
     const fractions = ["Daylight", "Darkness"].map((label) => {
       const group = nonfatal.filter((r) => r.lighting === label);
       return {
@@ -278,7 +356,7 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
           .join("") +
         '<p class="source-note">Year, area and road-user filters apply. Classification resets to non-fatal and lighting to All for these fractions. Dusk/dawn and unknown excluded. No adjusted causal claim.</p>'
       : "";
-    const trend = allYears.years.map((g) => ({
+    const trend = trendYears.map((g) => ({
       year: g.label,
       total: g.value,
       partial: g.label === data.partialYear,
@@ -288,6 +366,8 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       [{ label: "Victoria", rows: trend }],
       "Victoria timeline; final year is partial",
       {
+        selectedYear: Number(state.filters.year),
+        partialLabel: `${data.partialYear} · partial through 28 Mar`,
         select: (r) => {
           applyFilters({ year: String(r.year) });
           inspect("vic-trend", String(r.year));
@@ -302,16 +382,19 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       eventSources: [
         {
           id: "VIC-POLICE",
-          title: "Victoria Road Crash Data (police-recorded crash and injury records)",
+          title:
+            "Victoria Road Crash Data (police-recorded crash and injury records)",
           url: "https://discover.data.vic.gov.au/dataset/crash-stats-data-extract",
-          locator: "Crash, person and location tables; preserved local snapshot through 28 March 2026",
+          locator:
+            "Crash, person and location tables; preserved local snapshot through 28 March 2026",
           accessedAt: "2026-11-21",
         },
         {
           id: "ABS-BOUNDARIES",
           title: "ABS Australian Statistical Geography Standard, Edition 3",
           url: "https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026",
-          locator: "Local Government Areas, 2021 boundaries; geographic context only",
+          locator:
+            "Local Government Areas, 2021 boundaries; geographic context only",
           accessedAt: "2026-11-21",
         },
       ],
@@ -326,6 +409,20 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
         ...base,
         title: "Victoria crash map",
         finding: $("#map-coverage").textContent,
+        headers: [
+          "Recorded LGA",
+          "Distinct crashes",
+          "With usable locations",
+          "Location unavailable",
+        ],
+        csv: geographicCounts(summary.locations).map((g) => [
+          g.label,
+          g.crashes,
+          g.mapped,
+          g.unmapped,
+        ]),
+        tableNote:
+          "All selected crashes, counted once by recorded LGA. The map shows only usable locations within its current viewport. Map groups change with zoom; LGA table groups do not. Missing locations remain in the table.",
       },
       "vic-breakdown": {
         ...base,
@@ -337,12 +434,28 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
               .map((g) => `${g.label}: ${g.serious}/${g.n} serious/non-fatal`)
               .join("; ")
           : finding,
-        csv: lighting
-          ? fractions.map((g) => [g.label, g.serious, g.n])
-          : base.csv,
-        headers: lighting
-          ? ["Lighting", "Serious", "Non-fatal denominator"]
-          : base.headers,
+        csv: chartRows.map((g) => [g.label, g.value]),
+        headers: [
+          lighting ? "Light condition" : "Road user",
+          "Recorded injured persons",
+        ],
+        extraTables: lighting
+          ? [
+              {
+                title:
+                  "Serious fractions — non-fatal classification, all light conditions",
+                headers: [
+                  "Light condition",
+                  "Serious",
+                  "Non-fatal denominator",
+                ],
+                rows: fractions.map((g) => [g.label, g.serious, g.n]),
+              },
+            ]
+          : [],
+        tableNote: lighting
+          ? "The first table matches the chart and all selected filters. The separate fraction table retains year, area and road user, but resets classification to non-fatal and lighting to All; dusk/dawn and unknown are excluded from those fractions."
+          : "All selected filters apply.",
       },
       "vic-trend": {
         ...base,
@@ -362,17 +475,22 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       lastArea = state.filters.lga;
       fitSelection();
     }
-    drawPoints(rows);
+    drawPoints(summary.locations);
     return descriptors;
   }
   update();
+  host.setAttribute("aria-busy", "false");
   return {
     update,
     descriptor: (key) => descriptors[key],
     mapState: () => ({
       center: map.getCenter(),
       zoom: map.getZoom(),
-      radii: markers.getLayers().map((m) => m.getRadius()),
+      groups: markers.getLayers().map((m) => ({
+        lat: m.getLatLng().lat,
+        lng: m.getLatLng().lng,
+        label: m.options.title,
+      })),
     }),
     resize: () => {
       map.invalidateSize({ pan: false });

@@ -84,5 +84,5 @@ export function audienceGuide(mode) {
   const entry = Object.hasOwn(AUDIENCES, mode)
     ? AUDIENCES[mode]
     : AUDIENCES.community;
-  return `<aside class="audience-path" aria-labelledby="reading-path-title"><div><h2 id="reading-path-title">${escape(entry.goal)}</h2><p>${escape(entry.description)}</p><ol>${entry.steps.map((step) => `<li>${escape(step)}</li>`).join("")}</ol></div><nav aria-label="Suggested reading path">${entry.links.map(([label], index) => `<button class="text-button" data-reading-path="${index}">${escape(label)}</button>`).join("")}</nav></aside>`;
+  return `<details class="audience-path" id="reading-path"><summary><h2 id="reading-path-title">${escape(entry.goal)}</h2><span>Your three-step reading guide</span></summary><div class="audience-path-body"><div><p>${escape(entry.description)}</p><ol>${entry.steps.map((step) => `<li>${escape(step)}</li>`).join("")}</ol></div><nav aria-label="Suggested reading path">${entry.links.map(([label], index) => `<button class="text-button" data-reading-path="${index}">${escape(label)}</button>`).join("")}</nav></div></details>`;
 }
