@@ -1,8 +1,16 @@
 // GenAI-assisted. Four additional road-user stories; story.js retains the original.
-import { bars, lines, diverging, escape, number } from "./charts.js";
+import {
+  bars,
+  lines,
+  escape,
+  number,
+  lineStyleKey,
+  actionArrow,
+} from "./charts.js";
 import {
   stacked,
   dumbbell,
+  countDumbbell,
   dots,
   pedestrianHeat,
 } from "./road-story-charts.js";
@@ -19,7 +27,8 @@ import {
   bedSummary,
   changePercent,
 } from "./road-story-data.js";
-import { referenceBlock } from "./apa-references.js";
+import { referenceBlock, citationLinks } from "./apa-references.js";
+import { roadIcon, storySuggestions } from "./site-navigation.js";
 
 export const STORY_TABS = {
   story: "The story",
@@ -94,9 +103,8 @@ const unitNote =
 const source =
   "BITRE National workbook · Traffic only · September 2023 publication";
 const recording =
-  "Recording changes affect comparisons: Victoria from 2012 and NSW from 2017. The lines mark these breaks; no adjustment is inferred.";
-const sourceLink =
-  '<a href="https://www.bitre.gov.au/resource/road-safety/hospitalised-injury" target="_blank" rel="noopener noreferrer">BITRE source</a>';
+  "Recording changes affect comparisons: Victoria from 2012 and NSW from 2017. No adjustment is inferred; see Sources & methods before comparing across these breaks.";
+const sourceLink = citationLinks(["BITRE23"]);
 const actions = (id) =>
   `<div class="chart-actions"><button data-context="${id}">Check the evidence</button><button data-table="${id}">Read the data</button></div>`;
 const selectYear = (key, value) =>
@@ -113,7 +121,7 @@ function actionCard(view, observation) {
   const a = ROAD_ACTIONS[view];
   if (!a)
     return `<section class="evidence-ending" id="what-can-be-done"><div><h2>Follow a road-user story.</h2><p>The national total hides different patterns. Choose a group above to investigate who was hospitalised and what the evidence supports.</p></div><div><button data-view="explore">Explore more comparisons</button><button data-view="methods" data-method-section="research">Read the research</button></div></section>`;
-  return `<section class="road-action" id="what-can-be-done" aria-labelledby="road-action-title"><p class="road-chapter-label">Evidence for action</p><h2 id="road-action-title">What can be done?</h2><dl><dt>What the data shows</dt><dd>${escape(observation)}</dd><dt>Who can act, and how?</dt><dd>${escape(a.action)}</dd><dt>What supports this?</dt><dd><a href="${escape(a.url)}" target="_blank" rel="noopener noreferrer">${escape(a.title)}</a><p class="source-note">${escape(a.author)} · ${escape(a.type)}</p></dd></dl><details><summary>Scope, evidence and limitations</summary><p>${escape(a.limits)}</p>${referenceBlock([a.id])}<p class="source-note">Source checked 2 December 2026. This evidence is separate from the historical hospitalisation counts.</p></details></section>`;
+  return `<section class="road-action" id="what-can-be-done" tabindex="-1" aria-labelledby="road-action-title"><p class="road-chapter-label">Evidence for action</p><h2 id="road-action-title">What can be done?</h2><dl><dt>What the data shows</dt><dd>${escape(observation)} ${citationLinks(["BITRE23"])}</dd><dt>Who can act, and how?</dt><dd>${escape(a.action)} ${citationLinks([a.id])}</dd><dt>What supports this?</dt><dd><a href="${escape(a.url)}" target="_blank" rel="noopener noreferrer">${escape(a.title)}</a><p class="source-note">${escape(a.author)} · ${escape(a.type)}</p></dd></dl><section class="action-limits" aria-labelledby="road-action-limits-title"><h3 id="road-action-limits-title">Scope, evidence and limitations</h3><p>${escape(a.limits)}</p>${referenceBlock([a.id])}<p class="source-note">Source checked 2 December 2026. This evidence is separate from the historical hospitalisation counts.</p></section></section>`;
 }
 export function renderRoadStories(
   host,
@@ -127,6 +135,7 @@ export function renderRoadStories(
   const view = state.view,
     label = STORY_TABS[view],
     group = GROUPS[view];
+  host.style.setProperty("--road-color", group.color);
   const questions = {
     car: "Does the age profile change between drivers and passengers?",
     cyclist: "Which age groups contributed most to the increase?",
@@ -203,6 +212,8 @@ export function renderRoadStories(
         breaks: true,
         height: 320,
         selectedYear: 2020,
+        showFirstPoint: view === "motorcyclist",
+        showFirstValue: view !== "motorcyclist",
         select: (r) => inspect(id, String(r.year)),
         valueLabel: (r) => `${r.year}: ${number(r.total)} hospitalisations`,
       },
@@ -218,7 +229,7 @@ export function renderRoadStories(
       annualRender("ru-trend"),
       ["Year", "Hospitalisations"],
       annualRows.map((r) => [r.year, r.total]),
-      `<p class="source-note">${recording}</p>`,
+      `${view === "motorcyclist" ? lineStyleKey(group.color) : ""}<p class="source-note">${recording}</p>`,
       recording,
       `${unitNote} ${recording}`,
     );
@@ -251,7 +262,7 @@ export function renderRoadStories(
         ),
       ["Year", "Driver", "Passenger", "Unknown position"],
       rows.map((r) => [r.year, r.driver, r.passenger, r.unknown]),
-      '<p class="chart-key"><span>● Driver</span><span>■ Passenger</span><span>Unknown position: grey</span></p><p class="source-note">${recording}</p>',
+      `<p class="chart-key"><span>● Driver</span><span>■ Passenger</span><span>Unknown position: grey</span></p><p class="source-note">${recording}</p><p class="chart-scroll-hint">Scroll across to see all ${YEARS.length} years, or select Read the data.</p>`,
       recording,
       `${unitNote} Unknown position stays in the total. ${recording}`,
     );
@@ -329,8 +340,14 @@ export function renderRoadStories(
     const changes = AGES.map((age) => {
       const before = count(detail, { year: 2019, user: "Pedal cyclist", age }),
         after = count(detail, { year: 2020, user: "Pedal cyclist", age });
-      return { label: age, before, after, difference: after - before };
-    }).sort((a, b) => b.difference - a.difference);
+      return {
+        label: age,
+        before,
+        after,
+        difference: after - before,
+        percent: changePercent(before, after),
+      };
+    });
     const combined = changes
         .filter((r) => ["8-16", "40-64"].includes(r.label))
         .reduce((n, r) => n + r.difference, 0),
@@ -338,14 +355,18 @@ export function renderRoadStories(
     section(
       "ru-cycle-change",
       "Two age groups accounted for most of the increase.",
-      "Change in cyclist hospitalisations · 2020 minus 2019 · Select an age group.",
+      "Cyclist hospitalisations by age · 2019 versus 2020. Each row joins the two counts; labels on the right show the change. Select an age group to follow its trend.",
       `Ages 40–64 and 8–16 contributed ${number(combined)} of the net increase of ${number(net)} hospitalisations (${fmtPct(share(combined, net))}). Did both keep rising?`,
       (h) =>
-        diverging(
+        countDumbbell(
           h,
           changes,
           "Cyclist hospitalisation changes by age, 2019–2020",
           {
+            baseline: 2019,
+            comparison: 2020,
+            compactLabels: false,
+            showChange: true,
             selected: state.cyclistAge,
             select: (r) =>
               change({ cyclistAge: r.label, context: "", item: "" }),
@@ -353,6 +374,7 @@ export function renderRoadStories(
         ),
       ["Age group", "2019", "2020", "Change"],
       changes.map((r) => [r.label, r.before, r.after, r.difference]),
+      '<p class="chart-key"><span>○ 2019 (baseline)</span><span>■ 2020 (comparison)</span></p>',
     );
     const max = Math.max(
       ...["8-16", "40-64", state.cyclistAge].flatMap((age) =>
@@ -522,19 +544,71 @@ export function renderRoadStories(
       `${unitNote} Hospital stay length does not establish injury severity or identify a crossing-design cause.`,
     );
   }
+  const chapterNames = {
+    "ru-trend": "The national trend",
+    "ru-car-stack": "Seating position",
+    "ru-car-age": "The age profile",
+    "ru-cycle-index": "A different direction",
+    "ru-cycle-change": "Inside the increase",
+    "ru-cycle-younger": "Two age groups",
+    "ru-cycle-selected": "Your selected age",
+    "ru-moto-incidents": "The incident types",
+    "ru-moto-age": "Differences by age",
+    "ru-ped-heat": "Counts or hospital stays?",
+  };
+  const plotTitles = {
+    "ru-trend": `${label} · 2011–2021`,
+    "ru-car-stack": "Hospitalisations by seating position",
+    "ru-car-age": `Age distribution by role · ${state.carYear}`,
+    "ru-cycle-index": "Cyclists and all road users",
+    "ru-cycle-change": "Hospitalisations by age · 2019 versus 2020",
+    "ru-cycle-younger": "Ages 8–16",
+    "ru-cycle-older": "Ages 40–64",
+    "ru-moto-incidents": "Hospitalisations by recorded incident",
+    "ru-moto-age": "Share of the selected incident by age",
+    "ru-ped-heat":
+      state.pedestrianMetric === "days"
+        ? "Average bed days per case"
+        : "Hospitalisations by age and year",
+  };
+  const descriptions = {
+    car: "Compare who was driving and who was travelling as a passenger.",
+    cyclist:
+      "Look past the national fall to see which ages moved in a different direction.",
+    motorcyclist:
+      "Separate collision and non-collision incidents, then compare ages.",
+    pedestrian:
+      "See how the answer changes when you measure hospital stays instead of counts.",
+  };
+  const chapters = charts.filter((c) => c.id !== "ru-cycle-older");
+  const plot = (c, compact = false) =>
+    `<${compact ? "h4" : "h3"}>${escape(plotTitles[c.id] || c.title)}</${compact ? "h4" : "h3"}><p class="chart-guide">${escape(c.guide)}</p><div class="road-local-controls">${c.controls}</div><div class="chart road-story-chart" id="${c.id}-chart"></div><p class="source-note">${source} · ${sourceLink}</p>${actions(c.id)}`;
   host.innerHTML =
-    `<div class="reading-header road-story-intro"><p class="road-chapter-label">${escape(label)} · Australia · 2011–2021</p><h1>${questions[view]}</h1><p>Follow the group’s pattern, inspect the detail, then check what the evidence supports.</p><p class="source-note">${unitNote}</p></div>` +
-    `<nav class="chapter-nav" aria-label="${escape(label)} chapters">${charts.map((c, i) => `<a href="#${c.id}" data-road-section="${c.id}">${String(i + 1).padStart(2, "0")} · ${escape(c.title.split(".")[0])}</a>`).join("")}<a href="#what-can-be-done" data-road-section="what-can-be-done">${view === "story" ? "Next story" : "What can be done?"}</a></nav>` +
+    `<div class="reading-header road-story-intro"><div class="intro-copy"><p class="road-chapter-label">${roadIcon(view)} ${escape(label)} · A road-user story</p><h1>${questions[view]}</h1><p class="intro-deck">${descriptions[view]}</p><p class="intro-scope">Australia · 2011–2021 · Hospitalisations, not individual risk.</p></div></div><div class="road-reading"><nav class="chapter-nav story-chapter-nav road-chapter-nav" aria-label="${escape(label)} chapters"><p class="chapter-rail-title">In this story</p>${chapters.map((c, i) => `<a href="#${c.id}" data-road-section="${c.id}"><span class="chapter-index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span>${chapterNames[c.id] || "Your selected age"}</span></a>`).join("")}${detail || view === "story" ? `<a href="#what-can-be-done" data-road-section="what-can-be-done"><span class="chapter-index" aria-hidden="true">${String(chapters.length + 1).padStart(2, "0")}</span><span>What can be done?</span></a>` : ""}</nav><div class="road-chapter-content">` +
     (!detail && view !== "story"
       ? `<p class="road-data-status" role="${status === "error" ? "alert" : "status"}">${status === "error" ? "Detailed data could not be validated. Available annual counts remain visible; no detailed findings are shown. Reload to retry." : "Loading verified detailed data…"}</p>`
       : "") +
-    charts
-      .map(
-        (c, i) =>
-          `<section class="story-section road-story-section" id="${c.id}" tabindex="-1"><div class="story-copy"><p class="road-chapter-label">${String(i + 1).padStart(2, "0")} · ${escape(label)}</p><h2>${escape(c.title)}</h2><p>${escape(c.finding)}</p>${charts[i + 1] ? `<a class="next-section" href="#${charts[i + 1].id}" data-road-section="${charts[i + 1].id}">Continue: ${escape(charts[i + 1].title)} <span aria-hidden="true">↓</span></a>` : ""}</div><div class="story-figure"><h3>${escape(c.title)}</h3><p class="chart-guide">${escape(c.guide)}</p><div class="road-local-controls">${c.controls}</div><div class="chart road-story-chart" id="${c.id}-chart"></div><p class="source-note">${source} · ${sourceLink}</p>${actions(c.id)}</div></section>`,
-      )
+    chapters
+      .map((c, i) => {
+        const paired =
+          c.id === "ru-cycle-younger" &&
+          charts.find((c) => c.id === "ru-cycle-older");
+        const title = paired ? "Did both age groups keep rising?" : c.title;
+        const cycleCount = (year, age) =>
+          number(count(detail, { year, user: "Pedal cyclist", age }));
+        const finding = paired
+          ? `Ages 8–16 fell from ${cycleCount(2020, "8-16")} to ${cycleCount(2021, "8-16")} in 2021. Ages 40–64 rose from ${cycleCount(2020, "40-64")} to ${cycleCount(2021, "40-64")}.`
+          : c.finding;
+        const next = chapters[i + 1];
+        return `<section class="story-section road-story-section" id="${c.id}" tabindex="-1"><div class="story-copy"><p class="road-chapter-label">${String(i + 1).padStart(2, "0")} · ${chapterNames[c.id] || label}</p><h2>${escape(title)}</h2><p>${escape(finding)} ${citationLinks(["BITRE23"])}</p>${next ? `<a class="next-section" href="#${next.id}" data-road-section="${next.id}">Next: ${chapterNames[next.id] || "Your selected age"} ${actionArrow}</a>` : `<a class="next-section" href="#what-can-be-done" data-road-section="what-can-be-done">What can be done? ${actionArrow}</a>`}</div><div class="story-figure">${paired ? `<div class="cycle-pair"><article>${plot(c, true)}</article><article id="ru-cycle-older" tabindex="-1">${plot(paired, true)}</article></div>` : plot(c)}</div></section>`;
+      })
       .join("") +
     (detail || view === "story" ? actionCard(view, actionObservation) : "") +
+    "</div></div>" +
+    (view === "pedestrian"
+      ? '<section class="extra-exploration"><h2>Explore more pedestrian detail.</h2><p>Inspect recorded sex by age, collision classifications and residential remoteness.</p><button data-screen="pedestrian-detail">Open extra detail</button></section>'
+      : "") +
+    storySuggestions(view) +
     `<div class="road-story-ending"><p>${escape(unitNote)}</p><a href="#view=explore" data-view="explore">Explore data</a> · <a href="#view=methods" data-view="methods">Sources & methods</a></div>`;
   for (const c of charts) c.render(host.querySelector(`#${c.id}-chart`));
   return descriptors;

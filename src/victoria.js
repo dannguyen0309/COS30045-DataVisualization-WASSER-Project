@@ -1,3 +1,4 @@
+import { citationLinks } from "./apa-references.js";
 // GenAI-assisted. Stark audit: equivalent geographic tables, explicit map counts,
 // partial-year labels and shared summaries preserve the original data definitions.
 import L from "leaflet";
@@ -44,8 +45,8 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     serious: "Serious injuries",
     all: "All injury classifications",
   };
-  host.innerHTML = `<p class="source-note">Victoria police-recorded injured persons · ${escape(data.dateRange.join(" to "))} · ${data.partialYear} is partial. Different measure from BITRE hospitalisations.</p>
-    <details class="case-context" id="victoria-context"><summary>About this case study and its illustration</summary><div class="victoria-intro"><div><h3>From the national trend to recorded locations.</h3><p>This separate case study explores where police recorded crashes involving injured people in Victoria. Use the map, road-user comparison and timeline together.</p><p class="source-note">The photograph illustrates Melbourne. Filters update the data, not the photograph.</p></div>${evidenceMedia(["victoria"])}</div></details><details class="filters" id="vic-filters"><summary>Filters <span id="vic-selection"></span></summary><form id="filters">${Object.entries(
+  host.innerHTML = `<p class="source-note">Victoria police-recorded injured persons · ${escape(data.dateRange.join(" to "))} · ${data.partialYear} is partial. Different measure from BITRE hospitalisations. ${citationLinks(["VIC"])}</p>
+    <section class="case-context" id="victoria-context" aria-labelledby="victoria-about-title"><h2 id="victoria-about-title">About this case study and its illustration</h2><div class="victoria-intro"><div><h3>From the national trend to recorded locations.</h3><p>This separate case study explores where police recorded crashes involving injured people in Victoria. Use the map, road-user comparison and timeline together.</p><p class="source-note">The photograph illustrates Melbourne. Filters update the data, not the photograph.</p></div>${evidenceMedia(["victoria"])}</div></section><section class="filters" id="vic-filters" aria-labelledby="victoria-filters-title"><h2 id="victoria-filters-title">Filters</h2><p id="vic-selection"></p><form id="filters">${Object.entries(
       fields,
     )
       .map(
@@ -54,8 +55,8 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       )
       .join(
         "",
-      )}<label>Breakdown<select name="vicBreakdown"><option value="road-user">Road user</option><option value="lighting">Lighting comparison</option></select></label><button type="reset">Reset Victoria</button></form></details>
-    <div id="vic-active-filters" class="active-filters" aria-label="Active filters"></div><p id="vic-summary" class="finding" role="status">Preparing map and comparisons...</p><div class="chart-grid"><article class="card"><header><h2>Recorded crashes by location</h2>${chartInfo("vic-map", "About this map")}<button data-data="vic-map">Read the data</button></header><div class="map-toolbar"><button id="all-areas">All areas</button><button id="fit-map">Fit selection</button><label><input type="checkbox" id="street-tiles"> Street basemap</label></div><div id="vic-map" aria-label="Victoria map of distinct recorded crashes"></div><p id="map-scale-note" class="source-note"></p><p id="map-coverage" class="source-note"></p></article>
+      )}<label>Breakdown<select name="vicBreakdown"><option value="road-user">Road user</option><option value="lighting">Lighting comparison</option></select></label><button type="reset">Reset Victoria</button></form></section>
+    <div id="vic-active-filters" class="active-filters" aria-label="Active filters"></div><p id="vic-summary" class="finding" role="status" hidden></p><div class="chart-grid"><article class="card"><header><h2>Recorded crashes by location</h2>${chartInfo("vic-map", "About this map")}<button data-data="vic-map">Read the data</button></header><div class="map-toolbar"><button id="all-areas">All areas</button><button id="fit-map">Fit selection</button><label><input type="checkbox" id="street-tiles"> Street basemap</label></div><div id="vic-map" aria-label="Victoria map of distinct recorded crashes"></div><p id="map-scale-note" class="source-note"></p><p id="map-coverage" class="source-note"></p></article>
     <article class="card"><header><h2 id="vic-break-title">Recorded injured persons by road user</h2>${chartInfo("vic-breakdown", "About this chart")}<button data-data="vic-breakdown">Read the data</button></header><div id="road-user-chart" class="chart"></div><div id="lighting-fractions"></div><p class="source-note">Counts are not exposure-adjusted risk. Select a bar to toggle its filter.</p></article>
     <article class="card full"><header><h2>Injured persons across recorded years</h2>${chartInfo("vic-trend", "About this chart")}<button data-data="vic-trend">Read the data</button></header><div id="victoria-trend" class="chart"></div><p class="source-note">Year filter relaxed for this trend; other filters apply. Partial final year is an unconnected point.</p></article></div>`;
   const options = {
@@ -93,7 +94,7 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     const clear = e.target.closest("[data-clear-filter]");
     if (clear) {
       applyFilters({ [clear.dataset.clearFilter]: "All" });
-      $("#vic-filters summary").focus({ preventScroll: true });
+      $("#" + clear.dataset.clearFilter).focus({ preventScroll: true });
     }
     const d = e.target.closest("[data-data]");
     if (d) viewData(d.dataset.data);
@@ -182,16 +183,12 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     applyFilters({ lga: "All" });
     fitSelection();
   });
+  // Restore the reviewed circular map from ad90d5a; keep the shared crash summary.
+  const pointRenderer = L.svg();
   function drawPoints(locations) {
     markers.clearLayers();
     const bins = new Map(),
-      visible = map.getBounds(),
-      size = map.getSize();
-    // Grid-centred badges stay separated; representative positions are not crash sites.
-    const columns = Math.max(1, Math.floor(size.x / 64)),
-      rows = Math.max(1, Math.floor(size.y / 64));
-    const cellWidth = size.x / columns,
-      cellHeight = size.y / rows;
+      visible = map.getBounds();
     for (const row of locations) {
       if (
         row.lat === null ||
@@ -200,43 +197,54 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       )
         continue;
       const p = map.latLngToContainerPoint([row.lat, row.lng]);
-      const col = Math.max(
-        0,
-        Math.min(columns - 1, Math.floor(p.x / cellWidth)),
-      );
-      const gridRow = Math.max(
-        0,
-        Math.min(rows - 1, Math.floor(p.y / cellHeight)),
-      );
-      const key = `${col},${gridRow}`;
-      const bin = bins.get(key) || {
-        point: [(col + 0.5) * cellWidth, (gridRow + 0.5) * cellHeight],
-        count: 0,
-      };
+      const key = `${Math.floor(p.x / 23)},${Math.floor(p.y / 23)}`;
+      const bin = bins.get(key) || { lat: 0, lng: 0, count: 0 };
+      bin.lat += row.lat;
+      bin.lng += row.lng;
       bin.count++;
       bins.set(key, bin);
     }
-    for (const bin of bins.values())
-      L.marker(map.containerPointToLatLng(bin.point), {
-        icon: L.divIcon({
-          className: "crash-cluster",
-          html: `<span>${number(bin.count)}</span>`,
-          iconSize: [44, 32],
-          iconAnchor: [22, 16],
-        }),
-        keyboard: true,
-        title: `${number(bin.count)} distinct recorded crashes in this map group`,
-      })
+    for (const bin of bins.values()) {
+      const label = `${number(bin.count)} distinct recorded crashes in this screen-space group`;
+      const circle = L.circleMarker(
+        [bin.lat / bin.count, bin.lng / bin.count],
+        {
+          renderer: pointRenderer,
+          className: "crash-circle",
+          radius: 3 + Math.min(12, Math.sqrt(bin.count)),
+          fillColor: "#2456d6",
+          color: "#fff",
+          weight: 1,
+          fillOpacity: 0.75,
+          title: label,
+        },
+      )
         .bindTooltip(
           `${number(bin.count)} recorded crashes in this screen-space group`,
         )
         .bindPopup(
-          `${number(bin.count)} distinct recorded crashes in this screen-space cell. Its badge is at the cell centre, not an individual crash site. Use Read the data for counts by recorded LGA.`,
+          `${label}. Its centre is a group average, not an individual crash site. Use Read the data for counts by recorded LGA.`,
           { autoPan: false },
-        )
-        .addTo(markers);
+        );
+      circle.on("add", () => {
+        const element = circle.getElement();
+        element.setAttribute("tabindex", "0");
+        element.setAttribute("role", "button");
+        element.setAttribute("aria-label", label);
+        element.setAttribute("data-count", bin.count);
+        element.addEventListener("focus", () => circle.openTooltip());
+        element.addEventListener("blur", () => circle.closeTooltip());
+        element.addEventListener("keydown", (event) => {
+          if (!["Enter", " "].includes(event.key)) return;
+          L.DomEvent.stop(event);
+          circle.closeTooltip();
+          circle.openPopup();
+        });
+      });
+      circle.addTo(markers);
+    }
     $("#map-scale-note").textContent =
-      "Each fixed-size badge shows the exact distinct-crash count in a screen-space group. Groups and approximate centres change with zoom; badge size does not encode count or risk.";
+      "Circle radii are capped at 4–15px. Area is not proportional to count; tooltips show exact distinct crashes. Centres are group averages, not individual crash sites.";
   }
   map.on("moveend zoomend", () => drawPoints(selectedSummary?.locations || []));
   let lastArea,
@@ -292,8 +300,9 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
       )
       .join("");
     const finding = `${number(summary.persons)} recorded injured persons in ${number(summary.crashes)} distinct crashes; ${number(summary.serious)} serious. ${selection}.`;
+    $("#vic-summary").hidden = summary.persons > 0;
     $("#vic-summary").textContent = summary.persons
-      ? finding
+      ? ""
       : "No matching records. Broaden the filters.";
     $("#map-coverage").textContent =
       `${number(summary.crashes - summary.notMapped)} of ${number(summary.crashes)} selected crashes have usable locations. ${lgaLayer ? "" : "LGA outlines unavailable. "}Map groups crashes, not persons or risk.`;
@@ -486,6 +495,7 @@ export async function mountVictoria(host, getState, change, inspect, viewData) {
     mapState: () => ({
       center: map.getCenter(),
       zoom: map.getZoom(),
+      radii: markers.getLayers().map((m) => m.getRadius()),
       groups: markers.getLayers().map((m) => ({
         lat: m.getLatLng().lat,
         lng: m.getLatLng().lng,

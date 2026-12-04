@@ -70,6 +70,7 @@ export function initChartTooltip() {
     if (e.key === "Escape") hide();
   });
   document.addEventListener("scroll", hide, { passive: true, capture: true });
+  window.addEventListener("resize", hide, { passive: true });
   tip.addEventListener("pointerenter", () => clearTimeout(closeTimer));
   tip.addEventListener("pointerleave", hide);
   // Re-rendering or opening the inspector must not leave an old tooltip over it.

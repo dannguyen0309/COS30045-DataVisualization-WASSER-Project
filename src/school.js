@@ -1,3 +1,4 @@
+import { citationLinks } from "./apa-references.js";
 // GenAI-assisted. National, State and First Nations renderers; shell owns navigation.
 import { NATIONAL_BREAKDOWNS, nationalRows } from "./dashboard-state.js";
 import {
@@ -13,7 +14,7 @@ export function renderSchool(host, data, ledger, state, inspect) {
   const $ = (selector) => host.querySelector(selector),
     descriptors = {};
   function card(id, title, note, full = false) {
-    return `<article class="card ${full ? "full" : ""}" id="card-${id}"><header><h2>${escape(title)}</h2>${chartInfo(id)}<button data-table="${id}">Read the data</button></header><div class="chart" id="${id}"></div><p class="finding" id="finding-${id}"></p><p class="source-note">${escape(note)}</p></article>`;
+    return `<article class="card ${full ? "full" : ""}" id="card-${id}"><header><h2>${escape(title)}</h2>${chartInfo(id)}<button data-table="${id}">Read the data</button></header><div class="chart" id="${id}"></div><p class="finding" id="finding-${id}"></p><p class="source-note">${escape(note)} ${citationLinks(["BITRE23"])}</p></article>`;
   }
   function controls(parts) {
     return `<details class="filters" ${matchMedia("(min-width:701px)").matches ? "open" : ""}><summary>Filters · ${state.screen === "national" ? `${state.schoolYear} · ${NATIONAL_BREAKDOWNS[state.breakdown]}` : state.screen === "states" ? `${state.stateYear} · ${escape(state.jurisdiction)}` : `${state.fnYear} · ${NATIONAL_BREAKDOWNS[state.fnBreakdown]}`}</summary><div class="control-row">${parts.join("")}</div></details>`;

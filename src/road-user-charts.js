@@ -136,11 +136,14 @@ export function heatmap(
 ) {
   const groups = [...new Set(rows.map((r) => r.label))],
     years = [...new Set(rows.map((r) => r.series))];
-  const cellH = 48,
+  const cellH = 52,
     h = groups.length * cellH + 85;
-  const { svg, width } = frame(host, h, label, 560);
-  const left = Math.min(165, width * 0.37),
-    w = (width - left - 8) / years.length;
+  const left = 156;
+  const { svg, width } = frame(host, h, label, left + years.length * 62 + 12);
+  host.classList.toggle("heatmap-scroll", width > host.clientWidth + 1);
+  // Keep labels at their actual size; narrow screens scroll only this chart.
+  svg.style("width", `${width}px`).style("max-width", "none");
+  const w = (width - left - 12) / years.length;
   const max = d3.max(rows, (r) => Math.abs(r.value)) || 1;
   const fill = percent
     ? d3
@@ -155,8 +158,8 @@ export function heatmap(
         .attr("x", left + (i + 0.5) * w)
         .attr("y", 18)
         .attr("text-anchor", "middle")
-        .attr("font-size", w < 36 ? 9 : 11)
-        .text(w < 30 ? year.slice(2) : year);
+        .attr("font-size", 12)
+        .text(year);
   });
   groups.forEach((group, i) => {
     const y = 29 + i * cellH;
@@ -184,10 +187,10 @@ export function heatmap(
       if (!r) return;
       const g = svg.append("g").attr("data-item", `${group} | ${year}`);
       g.append("rect")
-        .attr("x", left + j * w + 1)
+        .attr("x", left + j * w + 3)
         .attr("y", y)
-        .attr("width", Math.max(1, w - 2))
-        .attr("height", cellH - 4)
+        .attr("width", Math.max(1, w - 6))
+        .attr("height", cellH - 6)
         .attr("rx", 2)
         .attr("fill", r.value === null ? "#ddd" : fill(r.value))
         .attr(
@@ -206,8 +209,22 @@ export function heatmap(
           .attr("x", left + (j + 0.5) * w)
           .attr("y", y + 26)
           .attr("text-anchor", "middle")
-          .attr("font-size", 10)
-          .attr("fill", Math.abs(r.value) > max * 0.65 ? "#fff" : "#172231")
+          .attr("font-size", 12)
+          .style("font-variant-numeric", "tabular-nums")
+          .style("fill", () => {
+            const c = d3.rgb(r.value === null ? "#ddd" : fill(r.value));
+            const linear = [c.r, c.g, c.b]
+              .map((v) => v / 255)
+              .map((v) =>
+                v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+              );
+            return linear[0] * 0.2126 +
+              linear[1] * 0.7152 +
+              linear[2] * 0.0722 >
+              0.179
+              ? "#000"
+              : "#fff";
+          })
           .text(
             r.value === null
               ? "N/A"

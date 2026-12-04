@@ -102,6 +102,9 @@
 #inspector p {
   font-size: 14px;
 }
+#inspector p:not(.source-note):not(.scope-label):not(.evidence-type) {
+  font-size: 16px;
+}
 #inspector h3 {
   font-size: 14px;
   margin-top: 28px;
@@ -147,13 +150,14 @@
 .chart-tooltip {
   position: fixed;
   z-index: 150;
-  max-width: min(310px, calc(100vw - 24px));
+  max-width: min(360px, calc(100vw - 24px));
   padding: 12px 15px;
   border-radius: 8px;
-  background: #131b27;
-  color: #f6f7f9;
-  font-size: 12px;
+  background: var(--ink);
+  color: var(--surface, #f6f7f9);
+  font-size: 14px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
   box-shadow: 0 7px 20px #131b2730;
   opacity: 0;
   transform: translateY(3px);
@@ -282,10 +286,13 @@ html[data-motion="off"] .motion-pending {
 
 /* Feedback stays subtle; keyboard and reduced-motion users keep static controls. */
 button,
-.primary-link {
+.primary-link,
+.next-section {
   transition:
     transform 160ms var(--ease-out),
-    opacity 160ms var(--ease-out);
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
 }
 button:disabled {
   cursor: default;
@@ -302,15 +309,9 @@ button:disabled {
 .dialog-close svg {
   pointer-events: none;
 }
-@media (hover: hover) and (pointer: fine) {
-  button:enabled:hover:not(:focus-visible),
-  .primary-link:hover:not(:focus-visible) {
-    transform: translateY(-2px);
-  }
-}
 button:enabled:active:not(:focus-visible),
 .primary-link:active:not(:focus-visible) {
-  transform: scale(0.97);
+  transform: translateY(1px);
 }
 button:focus-visible,
 .primary-link:focus-visible {
@@ -319,13 +320,15 @@ button:focus-visible,
 }
 @media (prefers-reduced-motion: reduce) {
   button,
-  .primary-link {
+  .primary-link,
+  .next-section {
     transition: none;
     transform: none !important;
   }
 }
 html[data-motion="off"] button,
-html[data-motion="off"] .primary-link {
+html[data-motion="off"] .primary-link,
+html[data-motion="off"] .next-section {
   transition: none;
   transform: none !important;
 }

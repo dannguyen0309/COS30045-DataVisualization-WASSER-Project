@@ -8,7 +8,7 @@ export const SCREENS = {
   first: "First Nations",
   victoria: "Victoria",
   "vehicle-residence": "Vehicle residence",
-  "vehicle-groups": "Compare vehicle groups",
+  "vehicle-groups": "Compare motor-vehicle groups",
   "pedestrian-detail": "Pedestrian detail",
 };
 export const NATIONAL_BREAKDOWNS = {
@@ -75,8 +75,11 @@ export function decodeDashboard(hash = "") {
     methodSection: [
       "measure",
       "provenance",
+      "calculations",
       "versions",
       "research",
+      "exports",
+      "events",
       "references",
     ].includes(p.get("methodSection"))
       ? p.get("methodSection")
@@ -162,7 +165,7 @@ export function decodeDashboard(hash = "") {
     ),
     breakdown: Object.hasOwn(NATIONAL_BREAKDOWNS, p.get("breakdown"))
       ? p.get("breakdown")
-      : "road-user-sex",
+      : "road-user",
     fnBreakdown: ["remoteness", "age", "road-user"].includes(
       p.get("fnBreakdown"),
     )

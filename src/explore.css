@@ -1,0 +1,389 @@
+/* Explore is a comparison workspace. Victoria retains its reviewed panel geometry. */
+#explore-view {
+  max-width: 1336px;
+  margin-inline: auto;
+  padding: 0 28px 64px;
+}
+#explore-view .explore-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 28px 0 22px;
+}
+#explore-view .explore-heading h1 {
+  font-size: 38px;
+  line-height: 1.1;
+  margin: 0;
+}
+#explore-view .explore-heading p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#explore-view .explore-layout {
+  display: block;
+}
+#explore-view .explore-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  position: static;
+  gap: 12px 24px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+}
+#explore-view .explore-topic-switcher {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #dedfd9;
+  border-radius: 9px;
+  background: #ecece6;
+}
+#explore-view .explore-topic-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #526071;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+#explore-view .explore-topic-switcher button:hover {
+  color: var(--ink);
+  background: #f8f8f5;
+}
+#explore-view .explore-topic-switcher button[aria-current="page"] {
+  color: #2440b1;
+  background: #fff;
+  border-color: #d2d8df;
+  font-weight: 650;
+}
+#explore-view .explore-topic-switcher .source-badge {
+  padding: 1px 6px;
+  border: 1px solid #cbd2da;
+  border-radius: 3px;
+  background: #f6f7f9;
+  color: #526071;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+#explore-view .explore-mobile-picker {
+  display: none;
+}
+#explore-view .page-title {
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  margin-bottom: 20px;
+  border: 0;
+}
+#explore-view .page-title h2 {
+  font-family: "Public Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+#explore-view .page-title > button {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  text-decoration: none;
+}
+#school-screen .explore-intro {
+  font-size: 16px;
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+#school-screen .filters {
+  padding: 14px 18px 18px;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffefa;
+}
+#school-screen .filters summary {
+  font-size: 12px;
+  font-weight: 600;
+}
+#school-screen .control-row,
+#school-screen .road-controls {
+  gap: 12px 20px;
+}
+#school-screen .filters label,
+#school-screen .road-controls label {
+  font-size: 12px;
+  font-weight: 500;
+}
+#school-screen .filters select,
+#school-screen .road-controls select {
+  font-size: var(--control-font-size, 14px);
+  background-color: white;
+  min-height: 44px;
+}
+#school-screen .card,
+#school-screen .comparison-overview,
+#school-screen > .road-story-section {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 24px;
+}
+#school-screen .card header h2 {
+  font-size: 17px;
+}
+#school-screen .card header button {
+  font-size: 12px;
+}
+#school-screen .chart-grid {
+  gap: 20px;
+}
+#school-screen .explore-subnav {
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 20px;
+  border: 0;
+}
+#school-screen .explore-subnav button {
+  font-size: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+#school-screen .road-controls {
+  position: static;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 0 0 24px;
+  background: #fffefa;
+}
+#school-screen .details-heading {
+  font-family: "Public Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 30px 0 14px;
+}
+#school-screen > .road-story-section {
+  display: block;
+  margin: 20px 0;
+}
+#school-screen .road-story-section .story-copy {
+  position: static;
+  padding: 0;
+}
+#school-screen .road-story-section .story-copy h2 {
+  font-family: "Public Sans", sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+}
+#school-screen .road-story-section .story-copy p {
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 90ch;
+  margin-bottom: 12px;
+}
+#school-screen .road-story-section .story-figure {
+  background: transparent;
+  border: 0;
+  padding: 12px 0 0;
+}
+#explore-view .page-note {
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* Values and dimensions below match the reviewed 6159d45 Victoria dashboard. */
+#victoria-screen {
+  --ink: #131b27;
+  --paper: #f6f7f9;
+  --accent: #3454d1;
+  --muted: #526071;
+  --line: #d3d9e1;
+  color: #18222f;
+}
+#victoria-screen .chart-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+}
+#victoria-screen .card {
+  padding: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#victoria-screen .card header h2 {
+  font-size: 19px;
+}
+#victoria-screen .card header button,
+#victoria-screen .chart-info {
+  font-size: 12px;
+  min-height: 44px;
+  padding: 7px 10px;
+}
+#victoria-context {
+  border-bottom: 0;
+}
+#victoria-screen .filters {
+  padding: 14px 0 22px;
+  margin-bottom: 15px;
+  border-top: 1px solid var(--line);
+}
+#victoria-screen .filters summary {
+  font-size: 14px;
+}
+#victoria-screen #victoria-about-title,
+#victoria-screen #victoria-filters-title {
+  font-family: "Public Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  margin: 0 0 14px;
+}
+#victoria-screen #vic-selection {
+  margin-bottom: 12px;
+}
+#victoria-screen #filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+#victoria-screen #filters > label {
+  min-width: 0;
+}
+#victoria-screen #filters select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  font-size: var(--control-font-size, 14px);
+}
+#victoria-screen #filters > button {
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (min-width: 1200px) {
+  #victoria-screen #filters {
+    grid-template-columns:
+      minmax(100px, 0.8fr) minmax(160px, 1.4fr) minmax(130px, 1.1fr)
+      minmax(145px, 1.2fr) minmax(135px, 1.1fr) minmax(130px, 1fr) auto;
+  }
+}
+@media (max-width: 700px) {
+  #victoria-screen #filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  #victoria-screen #filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#victoria-screen .source-note {
+  font-size: 12px;
+  line-height: 1.65;
+}
+#victoria-screen button,
+#victoria-screen select {
+  font-weight: 400;
+  border-radius: 5px;
+}
+#victoria-screen #vic-map {
+  height: 420px;
+  background: #e8ecf2;
+  border-radius: 5px;
+}
+/* Leaflet supplies SVG dimensions; chart-wide SVG sizing must not collapse them. */
+#vic-map .leaflet-overlay-pane > svg {
+  width: auto;
+  height: auto;
+  max-width: none;
+}
+@media (max-width: 900px) {
+  #explore-view {
+    padding-inline: 20px;
+  }
+  #explore-view .explore-nav {
+    display: none;
+  }
+  #explore-view .explore-mobile-picker {
+    display: flex;
+    margin: 0 0 22px;
+    padding: 0;
+    font-size: 12px;
+  }
+  #explore-view .explore-mobile-picker select {
+    background: #fff;
+    font-size: var(--control-font-size, 14px);
+  }
+  #explore-view .explore-heading {
+    padding: 24px 0 18px;
+    display: block;
+  }
+  #explore-view .explore-heading h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 700px) {
+  #explore-view .page-title h2 {
+    font-size: 20px;
+  }
+  #explore-view .page-title > button {
+    font-size: 11px;
+  }
+  #school-screen .card,
+  #school-screen .comparison-overview,
+  #school-screen > .road-story-section {
+    padding: 18px 14px;
+  }
+  #school-screen .control-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #school-screen .control-row > label {
+    min-width: 0;
+  }
+  #school-screen .control-row select {
+    width: 100%;
+    min-width: 0;
+  }
+  #school-screen .road-controls {
+    padding: 12px;
+  }
+  #victoria-screen .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  #victoria-screen .card {
+    padding: 20px 14px;
+  }
+  #victoria-screen .card header h2 {
+    font-size: 17px;
+  }
+  #victoria-screen #vic-map {
+    height: 350px;
+  }
+}

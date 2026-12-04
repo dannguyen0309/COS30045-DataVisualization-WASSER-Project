@@ -2,6 +2,17 @@
 // Methods; preserve source isolation, URL state, native exports and accessible dialogs.
 import "./dashboard.css";
 import "./motion.css";
+import "./editorial.css";
+import "./explore.css";
+import "./story-reading.css";
+import {
+  siteHeader,
+  exploreNavigation,
+  vehicleExploreNavigation,
+  closeSiteNavigation,
+  initSiteNavigation,
+  refreshChapterNavigation,
+} from "./site-navigation.js";
 import { initMotion, refreshMotion, playPanel } from "./motion.js";
 import { evidenceMedia, topicImages } from "./evidence-media.js";
 import { initChartTooltip } from "./tooltip.js";
@@ -34,7 +45,7 @@ import {
   SCREENS,
 } from "./dashboard-state.js";
 import { escape, table } from "./charts.js";
-import { referenceBlock, citationText } from "./apa-references.js";
+import { referenceBlock, citationLinks } from "./apa-references.js";
 import { validateLedger, validateResearch } from "./context.js";
 
 const $ = (s) => document.querySelector(s);
@@ -67,47 +78,38 @@ if (!new URLSearchParams(location.hash.slice(1)).has("mode"))
 let showReadingPath =
   Boolean(savedAudience && savedAudience !== "skip") ||
   new URLSearchParams(location.hash.slice(1)).has("mode");
-$("#app").innerHTML =
-  `<header class="site-header"><a class="brand" href="#view=story" data-view="story" aria-label="WASSER home">WASSER</a><nav aria-label="Main navigation"><button data-view="story">Stories</button><button data-view="explore">Explore data</button><button data-view="methods">Sources & methods</button></nav><button id="audience-help" aria-haspopup="dialog">Choose your perspective</button></header>
-<nav class="road-story-tabs" aria-label="Road-user stories">${Object.entries(
-    STORY_TABS,
-  )
-    .map(
-      ([view, label]) =>
-        `<a href="#view=${view}" data-view="${view}">${escape(label)}</a>`,
-    )
-    .join("")}</nav>
+$("#app").innerHTML = `${siteHeader()}
 <main id="main" tabindex="-1"><section id="story-screen" aria-label="The data story"><p role="status" class="loading-message">Loading verified hospitalisation data…</p></section>
-<section id="explore-view" hidden><div class="reading-header"><h1>Ask your own question.</h1><p>Explore one question at a time. Every view includes its data and evidence.</p></div><nav class="explore-nav" aria-label="Explore topics">${Object.entries(
-    SCREENS,
-  )
-    .map(
-      ([id, label]) =>
-        `<button data-screen="${id}">${id === "national" ? "People & road users" : id === "victoria" ? "Victoria case study" : label}</button>`,
-    )
-    .join(
-      "",
-    )}</nav><div class="page-title"><h2 id="screen-title"></h2><button id="reset-screen">Reset this view</button></div><div id="workspace"><section id="school-screen" aria-label="BITRE hospitalisations"><p role="status">Loading native KNIME aggregates…</p></section><section id="victoria-screen" hidden aria-label="Victoria police injury case study"></section></div><p class="page-note">Primary dataset: BITRE · 2011–2021 · September 2023 publication. Version comparison is in Sources & methods. Victoria uses a separate police injury measure.</p></section>
+<section id="explore-view" hidden><div class="explore-heading"><h1>Explore data</h1><p id="explore-scope">BITRE hospitalisations</p></div><div class="explore-layout">${exploreNavigation()}<div class="explore-content"><div class="page-title"><h2 id="screen-title" tabindex="-1"></h2><button id="reset-screen">Reset this view</button></div><div id="workspace"><section id="school-screen" aria-label="BITRE hospitalisations"><p role="status">Loading native KNIME aggregates…</p></section><section id="victoria-screen" hidden aria-label="Victoria police injury case study"></section></div><p class="page-note">Primary dataset: BITRE · 2011–2021 · September 2023 publication. Version comparison is in Sources & methods. Victoria uses a separate police injury measure.</p></div></div></section>
 <section id="road-story-screen" hidden aria-label="Road-user data story"><p role="status">Loading verified hospitalisation data…</p></section><section id="methods-screen" hidden aria-label="Sources and methods"></section><p id="research-status" role="status" hidden></p></main>
-<footer class="site-footer"><a class="brand" href="#view=story" data-view="story">WASSER</a><p>Making recorded road injury easier to understand.<br>COS30045 · Team WASSER · Historical data, 2011–2021</p><button data-view="methods">Sources, methods & attribution</button></footer>
+<footer class="site-footer"><a class="brand" href="#view=story" data-view="story">WASSER</a><p>Making recorded road injury easier to understand.<br>COS30045 · Team WASSER · Historical data, 2011–2021<br>Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon</a></p><button data-view="methods">Sources, methods & attribution</button></footer>
 <dialog id="inspector" aria-labelledby="context-title"><div class="inspector-heading"><button id="close-context" class="dialog-close" aria-label="Close evidence">${closeIcon}</button><h2 id="context-title" tabindex="-1" aria-live="polite"></h2></div><div id="context-content"></div></dialog>
 <dialog id="audience-dialog" aria-labelledby="audience-title"><button class="dialog-close" data-close="audience-dialog" aria-label="Close reading guide">${closeIcon}</button><h2 id="audience-title">Where shall we start?</h2><p>Explore Australian road injury hospitalisations. Choose a starting point; all data stays available.</p><button type="button" id="skip-audience" class="text-button">Skip and read the story</button><form id="audience-form"><fieldset><legend>Your purpose</legend>${Object.entries(
-    AUDIENCES,
+  AUDIENCES,
+)
+  .map(
+    ([key, m]) =>
+      `<label class="audience-option"><input type="radio" name="audience" value="${key}" required><span><strong>${escape(m.goal)}</strong><span>${escape(m.label)} &middot; ${escape(m.preview)}</span></span></label>`,
   )
-    .map(
-      ([key, m]) =>
-        `<label class="audience-option"><input type="radio" name="audience" value="${key}" required><span><strong>${escape(m.goal)}</strong><span>${escape(m.label)} &middot; ${escape(m.preview)}</span></span></label>`,
-    )
-    .join(
-      "",
-    )}</fieldset><button type="submit" class="primary">Start with this perspective</button></form></dialog>
+  .join(
+    "",
+  )}</fieldset><button type="submit" class="primary">Start with this perspective</button></form></dialog>
 <dialog id="data-dialog" aria-labelledby="data-title"><button class="dialog-close" data-close="data-dialog" aria-label="Close data table">${closeIcon}</button><h2 id="data-title"></h2><div id="data-content"></div><button id="download-data">Download table CSV</button></dialog>`;
 const hideChartTooltip = initChartTooltip();
 initMotion();
+initSiteNavigation();
 function updateHeaderOffset() {
+  const height = Math.ceil($(".site-header").getBoundingClientRect().height);
+  const tabsHeight = $(".road-story-tabs").hidden
+    ? 0
+    : $(".road-story-tabs").getBoundingClientRect().height;
+  document.documentElement.style.setProperty(
+    "--masthead-height",
+    `${height}px`,
+  );
   document.documentElement.style.setProperty(
     "--header-offset",
-    `${Math.ceil($(".site-header").getBoundingClientRect().height) + 16}px`,
+    `${height + tabsHeight + 20}px`,
   );
 }
 new ResizeObserver(updateHeaderOffset).observe($(".site-header"));
@@ -121,6 +123,7 @@ async function json(url) {
 function change(patch, save = true) {
   if (patch.view === "vehicle")
     patch = { ...patch, view: "explore", screen: "vehicle-groups" };
+  if (patch.view || patch.screen) closeSiteNavigation();
   const viewChanged = patch.view && patch.view !== state.view;
   if (viewChanged || patch.context === "") panelEpoch++;
   state = { ...state, ...patch };
@@ -195,7 +198,7 @@ function refreshContext() {
           : topicImages[d.topic],
       ];
   $("#context-content").innerHTML =
-    `<h3>${chosen ? "Your selection" : "What the data shows"}</h3>${chosen ? `<dl class="selection-details">${chosen.map((v, i) => `<div><dt>${escape(d.headers[i] || "Value")}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>` : `<p class="inspector-finding">${escape(d.finding)}</p>`}<h3>Evidence and interpretation</h3><p>${escape(d.context || topic?.context || "Research context is unavailable. Chart values remain traceable to the native export.")}${d.referenceIds ? " " + escape(citationText(d.referenceIds)) : ""}</p><h3>How far this applies</h3><p>${escape(d.limits || topic?.limits || "Counts are descriptive; they do not establish individual risk or an intervention effect.")}</p><h3>Original sources</h3>${sources.map((s) => `<div class="panel-source"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} · accessed ${escape(s.accessedAt)}${s.period ? `<br>${escape(s.geography)} · ${escape(s.period)} · ${escape(s.populationMeasure)}` : ""}</p></div>`).join("")}${d.referenceIds ? referenceBlock(d.referenceIds) : ""}<details class="related-illustration"><summary>View related illustration and credits</summary>${evidenceMedia(illustrations)}</details>`;
+    `<h3>${chosen ? "Your selection" : "What the data shows"}</h3>${chosen ? `<dl class="selection-details">${chosen.map((v, i) => `<div><dt>${escape(d.headers[i] || "Value")}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>` : `<p class="inspector-finding">${escape(d.finding)}</p>`}<h3>Evidence and interpretation</h3><p>${escape(d.context || topic?.context || "Research context is unavailable. Chart values remain traceable to the native export.")}${d.referenceIds ? " " + citationLinks(d.referenceIds) : ""}</p><h3>How far this applies</h3><p>${escape(d.limits || topic?.limits || "Counts are descriptive; they do not establish individual risk or an intervention effect.")}</p><h3>Original sources</h3>${sources.map((s) => `<div class="panel-source"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} · accessed ${escape(s.accessedAt)}${s.period ? `<br>${escape(s.geography)} · ${escape(s.period)} · ${escape(s.populationMeasure)}` : ""}</p></div>`).join("")}${d.referenceIds ? referenceBlock(d.referenceIds) : ""}<details class="related-illustration"><summary>View related illustration and credits</summary>${evidenceMedia(illustrations)}</details>`;
   const presentation = matchMedia("(min-width:701px)").matches
     ? "sidebar"
     : "sheet";
@@ -269,7 +272,17 @@ function render() {
     "story-view",
     Object.hasOwn(STORY_TABS, state.view),
   );
-  $(".road-story-tabs").hidden = !Object.hasOwn(STORY_TABS, state.view);
+  $(".road-story-tabs").hidden =
+    !Object.hasOwn(STORY_TABS, state.view) || state.view === "story";
+  $("#road-menu").dataset.active = String(
+    Object.hasOwn(STORY_TABS, state.view) && state.view !== "story",
+  );
+  $("#explore-topic").value =
+    state.screen === "vehicle-residence" ? "vehicle-groups" : state.screen;
+  $("#explore-scope").textContent =
+    state.screen === "victoria"
+      ? "Victoria police injury data · Separate case study"
+      : "BITRE · Hospitalisations · 2011–2021";
   $("#road-story-screen").hidden =
     !Object.hasOwn(STORY_TABS, state.view) || state.view === "story";
   if (state.view === "story" || !Object.hasOwn(STORY_TABS, state.view))
@@ -285,10 +298,7 @@ function render() {
     if (b.closest(".site-header nav"))
       b.setAttribute(
         "aria-current",
-        b.dataset.view === state.view ||
-          (b.dataset.view === "story" && Object.hasOwn(STORY_TABS, state.view))
-          ? "page"
-          : "false",
+        b.dataset.view === state.view ? "page" : "false",
       );
   });
   document
@@ -304,7 +314,12 @@ function render() {
     .forEach((b) =>
       b.setAttribute(
         "aria-current",
-        b.dataset.screen === state.screen ? "page" : "false",
+        b.dataset.screen === state.screen ||
+          (b.closest(".explore-nav") &&
+            b.dataset.screen === "vehicle-groups" &&
+            state.screen === "vehicle-residence")
+          ? "page"
+          : "false",
       ),
     );
   document.title = `WASSER — ${STORY_TABS[state.view] || (state.view === "methods" ? "Sources & methods" : SCREENS[state.screen])}`;
@@ -420,6 +435,14 @@ function render() {
         $("#school-screen .filters").open = filtersOpen;
     }
   }
+  if (
+    state.view === "explore" &&
+    ["vehicle-groups", "vehicle-residence"].includes(state.screen)
+  )
+    $("#school-screen").insertAdjacentHTML(
+      "afterbegin",
+      vehicleExploreNavigation(state.screen),
+    );
   for (const id of disclosures) {
     const el = document.getElementById(id);
     if (el) el.open = true;
@@ -430,7 +453,7 @@ function render() {
   $("#audience-help").textContent = showReadingPath
     ? `Your perspective: ${AUDIENCES[state.mode]?.label || "Community"}`
     : "Choose your perspective";
-  if (showReadingPath) {
+  if (showReadingPath && state.view === "explore") {
     const target =
       state.view === "story"
         ? $("#story-screen .chapter-nav")
@@ -453,6 +476,17 @@ function render() {
       nav.scrollLeft = selectedTab.offsetLeft - nav.offsetLeft;
   }
   refreshMotion();
+  refreshChapterNavigation(
+    $(
+      state.view === "story"
+        ? "#story-screen"
+        : state.view === "explore"
+          ? "#school-screen"
+          : state.view === "methods"
+            ? "#methods-screen"
+            : "#road-story-screen",
+    ),
+  );
   refreshContext();
   if (storyControlId)
     document.getElementById(storyControlId)?.focus({ preventScroll: true });
@@ -595,18 +629,16 @@ $("#school-screen").addEventListener("change", (e) => {
     change({ pedestrianYear: Number(e.target.value), context: "", item: "" });
 });
 document.addEventListener("change", (e) => {
+  if (e.target.hasAttribute("data-explore-screen")) {
+    change({ view: "explore", screen: e.target.value, context: "", item: "" });
+    return;
+  }
   const key = e.target.dataset.roadStoryField;
   if (!key) return;
   const value = ["overviewYear", "carYear", "motorcycleYear"].includes(key)
     ? Number(e.target.value)
     : e.target.value;
   change({ [key]: value, context: "", item: "" });
-});
-$("#methods-screen").addEventListener("change", (e) => {
-  if (e.target.id === "version-toggle") {
-    change({ showVersions: e.target.checked });
-    $("#version-toggle").focus({ preventScroll: true });
-  }
 });
 document.addEventListener("click", (e) => {
   const metric = e.target.closest("[data-pedestrian-metric]");
@@ -672,6 +704,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     const id = methodLink.getAttribute("href").slice(1);
     change({ methodSection: id });
+    document.getElementById(id)?.focus({ preventScroll: true });
     document.getElementById(id)?.scrollIntoView();
     return;
   }
@@ -841,7 +874,9 @@ $("#audience-form").onsubmit = (event) => {
   showReadingPath = true;
   $("#audience-dialog").close();
   change(audienceRoute(mode));
-  const guide = $("#reading-path > summary");
+  const guide =
+    $("#reading-path > summary") ||
+    document.getElementById(state.chapter || "screen-title");
   guide?.scrollIntoView({ block: "start" });
   guide?.focus({ preventScroll: true });
 };
@@ -860,6 +895,7 @@ document.addEventListener("click", (event) => {
   }
 });
 addEventListener("popstate", () => {
+  closeSiteNavigation();
   state = decodeDashboard(location.hash);
   render();
   const id =

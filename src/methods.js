@@ -1,19 +1,239 @@
 // GenAI-assisted. Prompt: make provenance, evidence strength and version differences
 // inspectable without mixing revised counts or presenting policies as proven effects.
-import { evidenceMedia, eventImages, sourceImages } from "./evidence-media.js";
-import { actionEvidence, ACTION_EVIDENCE } from "./action-evidence.js";
+import { evidenceMedia, sourceImages } from "./evidence-media.js";
+import { ACTION_EVIDENCE } from "./action-evidence.js";
 import { EVENT_KINDS } from "./context.js";
 import { lines, escape, number, table } from "./charts.js";
 import {
   referenceBlock,
-  citationText,
-  evidenceType,
+  allReferences,
+  citationLinks,
 } from "./apa-references.js";
-import { roadActionSources, ROAD_ACTIONS } from "./road-stories.js";
-import { roadActionMethods } from "./road-recommendations.js";
+import { ROAD_ACTIONS } from "./road-stories.js";
+
+function actionSourceIndex() {
+  const entries = [
+    [
+      "car",
+      "Car occupants",
+      "Victoria P1 peer-passenger rules.",
+      "Victoria only. BITRE does not record licence status or establish the rule’s effect.",
+    ],
+    [
+      "cyclist",
+      "Pedal cyclists",
+      "NSW guidance on protected cycleway design.",
+      "Selecting routes and assessing effects requires local travel, street and crash data.",
+    ],
+    [
+      "motorcyclist",
+      "Motorcyclists",
+      "A Victorian trial of enhanced road maintenance.",
+      "Non-collision does not identify a surface cause. A verified trial outcome is not established here.",
+    ],
+    [
+      "pedestrian",
+      "Pedestrians",
+      "An Australian review of crossing time for older pedestrians.",
+      "Local evaluation is needed. Bed days do not identify crossing conditions or an intervention effect.",
+    ],
+  ];
+  return `<ul class="action-source-index">${entries.map(([view, label, purpose, limit]) => `<li><a href="#view=${view}" data-view="${view}">${label}<span>Read the story</span></a><div><p>${escape(purpose)} ${citationLinks([ROAD_ACTIONS[view].id])}</p><p class="source-note"><strong>Limit:</strong> ${escape(limit)}</p></div></li>`).join("")}</ul>`;
+}
+
+// One reading order, with technical detail visible and repeated bibliographies collected at the end.
+function structureMethods(host) {
+  const get = (id) => host.querySelector("#" + id);
+  const makeSection = (id, title, introduction) => {
+    const section = document.createElement("section");
+    section.id = id;
+    section.innerHTML = `<h2>${title}</h2><p class="method-intro">${introduction}</p>`;
+    return section;
+  };
+  // Shared evidence helpers also serve other tabs, so disclosure changes stay local to Methods.
+  host.querySelectorAll("details").forEach((details) => {
+    const article = document.createElement("article");
+    for (const attribute of details.attributes)
+      if (attribute.name !== "open")
+        article.setAttribute(attribute.name, attribute.value);
+    const summary = details.querySelector(":scope > summary");
+    const heading = document.createElement("h3");
+    if (summary) {
+      heading.append(...summary.childNodes);
+      summary.replaceWith(heading);
+    }
+    article.append(...details.childNodes);
+    details.replaceWith(article);
+  });
+  const calculations = makeSection(
+    "calculations",
+    "How the comparisons are calculated.",
+    "Check the baseline, denominator and unit before interpreting a change.",
+  );
+  const downloads = makeSection(
+    "exports",
+    "Check or download the data.",
+    "Use Read the data beside a chart, or download the native CSV exports below.",
+  );
+  const library = makeSection(
+    "events",
+    "The evidence library.",
+    "Check the period, dataset and limits of the sources used in the stories. Read the original source for the full study or event record.",
+  );
+  const research = get("research");
+  const measure = get("measure");
+  const scope = document.createElement("dl");
+  scope.className = "method-scope-facts";
+  scope.innerHTML =
+    "<div><dt>Period</dt><dd>2011–2021</dd></div><div><dt>Measure</dt><dd>Hospitalisations</dd></div><div><dt>Coverage</dt><dd>Australia</dd></div>";
+  measure.querySelector("h2").after(scope);
+  const measureParagraphs = measure.querySelectorAll(":scope > p");
+  measureParagraphs[0].innerHTML = `BITRE’s September 2023 publication uses AIHW hospital records. It covers confirmed admissions for road traffic injury, excluding in-hospital deaths under the published inclusion rules. ${citationLinks(["BITRE23", "DICT23"])}`;
+  for (const [index, title] of [
+    [1, "What the counts cannot tell us"],
+    [2, "Why Victoria stays separate"],
+    [3, "Where recording rules changed"],
+  ]) {
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    measureParagraphs[index].before(heading);
+  }
+  const moveGroup = (title, destination) => {
+    const heading = [...research.children].find(
+      (e) => e.tagName === "H3" && e.textContent === title,
+    );
+    if (!heading) return;
+    let node = heading;
+    do {
+      const next = node.nextElementSibling;
+      destination.append(node);
+      node = next;
+    } while (node && node.tagName !== "H3");
+  };
+  moveGroup("Road-user story calculations", calculations);
+  const calculationText = calculations.querySelectorAll(":scope > p");
+  const roadRules = document.createElement("dl");
+  roadRules.className = "calculation-rules";
+  roadRules.innerHTML =
+    "<div><dt>Source and filters</dt><dd>All five stories use National raw, filtered to Cause of injury = Traffic, summed by Hospitalisations. Each row is an aggregate group, not an individual.</dd></div><div><dt>Car occupants</dt><dd>Include driver, passenger and unknown position. Driver and passenger age shares use separate same-role, same-year denominators.</dd></div><div><dt>Motorcyclists</dt><dd>For each age group, divide the selected counterparty count by all motorcycle hospitalisations in that age group and year. The reference line uses all ages in the same year.</dd></div><div><dt>Pedal cyclists</dt><dd>Index each group to its own 2019 count. Age contributions use the net increase from 2019 to 2020.</dd></div><div><dt>Pedestrian bed days</dt><dd>(SUM(Bed days) − SUM(Died_bed_days)) / SUM(Hospitalisations). Recompute whole-period summaries from additive sums, not yearly averages. A zero denominator shows No data.</dd></div>";
+  calculationText[1].replaceWith(roadRules);
+  calculationText[2].remove();
+  for (const [paragraph, title] of [
+    [calculationText[3], "Missing values and bed-day-only rows"],
+    [calculationText[4], "Keep each table’s dimensions"],
+  ]) {
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    paragraph.before(heading);
+  }
+  const formula = [...get("provenance").children].find(
+    (e) => e.tagName === "P" && e.textContent.startsWith("Absolute change"),
+  );
+  if (formula) {
+    const rules = document.createElement("dl");
+    rules.className = "calculation-rules";
+    rules.innerHTML =
+      "<div><dt>Absolute change</dt><dd>Comparison count − baseline count</dd></div><div><dt>Percentage change</dt><dd>(Comparison count − baseline count) / baseline count × 100</dd></div><div><dt>Indexed comparison</dt><dd>Current count / same-group 2019 count × 100</dd></div>";
+    calculations.children[1].after(rules);
+    formula.textContent =
+      "A zero baseline has no defined percentage change. Vehicle heatmap percentage change uses each group’s own 2019 baseline. Age × sex bars use equal absolute scales; the combined other/missing sex category stays in the table.";
+    rules.after(formula);
+  }
+  const native = get("native-downloads");
+  const licence = native.nextElementSibling;
+  downloads.append(native);
+  if (licence?.classList.contains("source-note")) downloads.append(licence);
+  moveGroup("Events and research by period", library);
+  library.querySelector(":scope > h3")?.remove();
+  get("provenance").after(calculations);
+  research.after(downloads, library);
+
+  const references = get("references").querySelector(".apa-references");
+  const seen = new Set(
+    [...references.querySelectorAll(":scope > p")].map((e) =>
+      e.textContent.trim(),
+    ),
+  );
+  host.querySelectorAll(".apa-references").forEach((block) => {
+    if (block === references) return;
+    const links = document.createElement("p");
+    links.className = "method-source-links";
+    const inlineURLs = new Set(
+      [...block.parentElement.querySelectorAll(".inline-citation a")].map(
+        (a) => a.href,
+      ),
+    );
+    for (const paragraph of block.querySelectorAll(":scope > p")) {
+      const original = paragraph.querySelector("a");
+      if (original && !inlineURLs.has(original.href)) {
+        const link = original.cloneNode(true);
+        const text = paragraph.textContent.trim(),
+          end = text.indexOf(")");
+        link.textContent =
+          end >= 0 ? text.slice(0, end + 1) : original.textContent;
+        if (links.childNodes.length) links.append("; ");
+        links.append(link);
+      }
+      if (!seen.has(paragraph.textContent.trim())) {
+        seen.add(paragraph.textContent.trim());
+        references.append(paragraph.cloneNode(true));
+      }
+    }
+    if (links.childNodes.length) block.replaceWith(links);
+    else block.remove();
+  });
+  // An illustration and its credit need appear only once in this reading guide.
+  const images = new Set();
+  host.querySelectorAll("figure.evidence-media").forEach((figure) => {
+    const src = figure.querySelector("img")?.getAttribute("src");
+    if (src && images.has(src)) figure.remove();
+    else if (src) {
+      images.add(src);
+      figure.classList.add("method-image-credit");
+      figure
+        .querySelector("img")
+        .replaceWith(document.createTextNode("View illustration"));
+    }
+  });
+  host.querySelectorAll("article").forEach((article) => {
+    if (
+      article.children.length === 1 &&
+      article.firstElementChild.tagName === "H3"
+    )
+      article.remove();
+  });
+  const chapters = [
+    ["measure", "Data scope"],
+    ["provenance", "Data journey"],
+    ["calculations", "Calculations"],
+    ["versions", "Dataset versions"],
+    ["research", "Evidence for action"],
+    ["exports", "Data downloads"],
+    ["events", "Evidence library"],
+    ["references", "Sources & credits"],
+  ];
+  const nav = host.querySelector(".methods-layout > nav");
+  nav.className = "chapter-nav story-chapter-nav methods-chapters";
+  nav.innerHTML = `<p class="method-nav-label">Reading guide</p>${chapters.map(([id, label], i) => `<a href="#${id}"><span aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${label}</a>`).join("")}`;
+  for (const [id, label] of chapters) {
+    const section = get(id);
+    section.classList.add("method-chapter");
+    section.tabIndex = -1;
+    const heading = section.querySelector("h2");
+    heading.id ||= id + "-title";
+    section.setAttribute("aria-labelledby", heading.id);
+    const number = document.createElement("p");
+    number.className = "method-chapter-label";
+    number.textContent = `${String(chapters.findIndex((c) => c[0] === id) + 1).padStart(2, "0")} · ${label}`;
+    heading.before(number);
+  }
+  host.querySelector(".reading-header p").textContent =
+    "Start with what the data means. Follow its journey, check the calculations, then read the evidence and sources.";
+}
 const exportLabels = {
   "road-user-story-detail.csv": "Native road-user joint counts for all stories",
-  "pedestrian-bed-days.csv": "Native pedestrian additive hospitalisations and bed days",
+  "pedestrian-bed-days.csv":
+    "Native pedestrian additive hospitalisations and bed days",
   "bitre-annual.csv": "Primary national annual totals, 2011–2021",
   "bitre-road-users.csv": "National road user and sex counts",
   "pedestrian-story-detail.csv":
@@ -40,7 +260,11 @@ export function renderMethods(host, data, research, ledger, state) {
     ...new Map(
       [
         ...(research?.sources || []),
-        ...Object.values(ROAD_ACTIONS).map(a=>({...a,locator:a.type,accessedAt:"2026-12-02"})),
+        ...Object.values(ROAD_ACTIONS).map((a) => ({
+          ...a,
+          locator: a.type,
+          accessedAt: "2026-12-02",
+        })),
         ...(ledger?.sources || []),
         {
           id: "pedestrian-guidance",
@@ -92,48 +316,62 @@ export function renderMethods(host, data, research, ledger, state) {
         })),
       ].map((s) => [s.url, s]),
     ).values(),
-  ]
-    .filter((s) => s.id !== "DICT")
-    .sort((a, b) => citationText([a.id]).localeCompare(citationText([b.id])));
+  ].sort((a, b) => citationLinks([a.id]).localeCompare(citationLinks([b.id])));
   host.innerHTML = `<div class="reading-header"><h1>Follow the evidence.</h1><p>What the numbers measure, how they reached the charts, and how far an explanation can go.</p></div>
   <div class="methods-layout"><nav aria-label="Methods sections"><a href="#measure">The measure</a><a href="#provenance">Data journey</a><a href="#versions">Dataset versions</a><a href="#research">Research & action</a><a href="#references">Sources</a></nav><div>
-  <section id="measure"><h2>Hospitalisations are episodes of care.</h2><p>The primary dataset is BITRE’s September 2023 publication for calendar years 2011–2021, sourced from AIHW hospital records. It covers confirmed admissions for road traffic injury, excluding in-hospital deaths under the published inclusion rules. ${escape(citationText(["BITRE23", "DICT23"]))}</p><p>Counts are not crashes, unique people, population-adjusted rates or risk per journey. State and remoteness refer to residence. Age bands have unequal widths. First Nations suppression and incomplete coverage remain visible.</p><p>Victoria’s separate case study uses police-recorded injured persons and distinct crashes, not confirmed admissions. Its 2026 snapshot ends on 28 March. Its map is supplementary and never added to BITRE totals. ${escape(citationText(["VIC"]))}</p><p>Recording changes affect comparability: Victoria from July 2012; NSW from June 2017. The primary line leaves the 2012 connector absent and marks the 2016–2017 connector as dashed. ${escape(citationText(["DICT23"]))}</p>${referenceBlock(["BITRE23", "DICT23", "VIC"])}</section>
-  <section id="provenance"><h2>From source to screen.</h2><ol class="data-journey"><li><strong>Published workbooks.</strong> National, jurisdiction and First Nations tables retain their own dimensions and definitions.</li><li><strong>Native KNIME workflow.</strong> The final workflow has 256 native nodes. All nodes were executed and the four new exports were reconciled against the National raw table and published T1/T2 controls on 2 December 2026. The portable archive includes sources and exports and is reset for reexecution; the executed local workflow and validation record are retained.</li><li><strong>Verified CSV exports.</strong> Fourteen original export hashes are preserved. The additional all-road-user, pedestrian, motor-vehicle and pedestrian-bed-day CSVs are native KNIME outputs. An independent source check confirms every joint count and additive pedestrian total. No unsupported joins or imputed suppressed values.</li><li><strong>D3 charts.</strong> Browser calculations are descriptive differences and explicitly defined proportions. Values can be checked in chart tables and native downloads.</li></ol><h3>Native road-user processing</h3><ol class="method-flow"><li><strong>Embedded national workbook</strong> → Traffic selection (existing preparation, node #12)</li><li><strong>Road-user Row Filters</strong> → Pedestrian / included motor-vehicle categories</li><li><strong>GroupBy</strong> → year, recorded sex, road user, age, counterparty, residence; sum hospitalisations</li><li><strong>CSV Writers</strong> → four verified detail and additive source tables</li><li><strong>Browser JSON &amp; D3</strong> → age × sex aggregation, selected-year breakdowns, shares, indexed comparisons and heatmap</li></ol><p class="source-note">These steps are implemented and executed. The browser sums only dimensions present in the native joint table; no unsupported cross-tabulation is inferred.</p><details id="native-downloads"><summary>Download native exports and additional detail CSVs</summary><ul class="native-exports">${
-    data
-      ? [
-          ...Object.keys(data.sourceHashes),
-          "pedestrian-story-detail.csv",
-          "vehicle-story-detail.csv",
-          "road-user-story-detail.csv",
-          "pedestrian-bed-days.csv",
-        ]
-          .map(
-            (name) =>
-              `<li><a href="/data/v12/${escape(name)}" download>${escape(exportLabels[name] || name)}</a><small>${escape(name)}</small></li>`,
-          )
-          .join("")
-      : "<li>Data is still loading or unavailable. Reload to retry.</li>"
-  }</ul></details><p>Absolute change = comparison − baseline. Percentage change = (comparison − baseline) / baseline × 100. A zero baseline has no defined percentage change. Indexed comparison = current count / 2019 group count × 100. Vehicle heatmap percentage change uses each group’s own 2019 baseline. Age × sex bars use equal absolute scales; the combined other/missing sex category stays in the table.</p><p class="source-note">Workbook-specific redistribution terms remain under review. Source links and attribution are retained; this project does not assert a new licence over source data.</p>${referenceBlock(["BITRE23", "DICT23"])}</section>
-  <section id="versions"><h2>Two publications. Two series.</h2><p><strong>Primary:</strong> BITRE hospitalisations · 2011–2021 · September 2023 publication. This is the course dataset used throughout Story and the hospitalisation explorer.</p><p><strong>Comparison:</strong> Data Hub hospitalisations · 2017–2023 · downloaded 21 November 2026. Revised values are kept separate; they do not extend the primary line.</p><p>For 2021, the primary total is 39,505 and the comparison total is 38,959. ${escape(citationText(["BITRE23", "DATAHUB"]))} That difference is a version issue, not a change that occurred between two years. No reviewed revision notice reconciles the exact difference.</p><label class="checkbox-label"><input id="version-toggle" type="checkbox" ${state.showVersions ? "checked" : ""}> Show the optional version comparison</label><div id="version-charts" ${state.showVersions ? "" : "hidden"}></div>${referenceBlock(["BITRE23", "DATAHUB"])}</section>
-  <section id="research"><h2>Observation, context, explanation.</h2><p><strong>Observation:</strong> a calculation from the displayed dataset. <strong>Context:</strong> an independently documented event in a relevant period. <strong>Research:</strong> a study testing or describing the relationship, with its own population and method.</p><p>Source-checked does not mean expert-approved. The project’s explanations are reasoned interpretations of evidence. Observational associations do not isolate an exact national causal effect. Protests and bushfires were screened, but the reviewed material did not establish effects on these monthly road-traffic admission counts; they are not used as causal chart labels.</p>${actionEvidence()}${roadActionSources()}${roadActionMethods()}<h3>Where evidence can inform action</h3>${evidenceMedia(["speed"])}<p>The WHO-hosted <a href="https://www.who.int/publications/m/item/speed-management--a-road-safety-manual-for-decision-makers-and-practitioners.-2nd-edition/" target="_blank" rel="noopener noreferrer">Speed management manual, second edition (2023)</a>, edited by the Global Road Safety Partnership / IFRC, provides published guidance on speed limits, enforcement, road design and evaluation. ${escape(citationText(["speed-guidance"]))}</p><p>It is a separate evidence resource for decision-makers investigating road trauma. Our counts do not measure speed, establish a local speed problem, or predict the benefit of an intervention. No numerical effectiveness claim or project-endorsed intervention is presented here.</p>${referenceBlock(["speed-guidance"])}<h3>Road-user evidence in context</h3><details id="pedestrian-evidence" class="event-entry"><summary>Pedestrian counterparties and safer street design</summary><p class="evidence-type">Official dataset · Practice guidance</p><dl class="evidence-structure"><dt>Observation</dt><dd>In the selected BITRE series, recorded counterparty categories can identify which collision circumstances account for the largest admission burden. ${escape(citationText(["BITRE23"]))}</dd><dt>Supporting evidence</dt><dd>The WHO pedestrian safety manual provides guidance for pedestrian safety, with a focus on low- and middle-income countries. ${escape(citationText(["pedestrian-guidance"]))}</dd><dt>Interpretation</dt><dd>Use the pattern to identify questions for local assessment of crossings, street design and speed management.</dd><dt>Limitations</dt><dd>The dataset does not record crossing design, vehicle speed, fault or a local intervention effect.</dd></dl>${referenceBlock(["BITRE23", "pedestrian-guidance", "speed-guidance"])}</details><details id="pandemic-evidence" class="event-entry"><summary>Different road users during the pandemic</summary><p class="evidence-type">Official statistics · Peer-reviewed study · Research report</p><dl class="evidence-structure"><dt>Observation</dt><dd>The BITRE comparison shows different relative changes between pedestrians and motor-vehicle road users. ${escape(citationText(["BITRE23"]))}</dd><dt>Supporting evidence</dt><dd>ABS estimated motor-vehicle travel over four-month periods. Lim analysed Victorian TAC hospitalisation claims; MUARC investigated Victorian road safety and exposure. ${escape(citationText(["ABS20", "LIM24", "MUARC366"]))}</dd><dt>Interpretation</dt><dd>Travel activity and exposure are plausible contributors to changes, with patterns varying across road users.</dd><dt>Limitations</dt><dd>These studies do not identify the national causal effect of restrictions. Different populations and measures cannot be pooled.</dd></dl>${referenceBlock(["BITRE23", "ABS20", "LIM24", "MUARC366"])}</details><h3>Road-user story calculations</h3><p>All five stories use National raw, filtered to Cause of injury = Traffic, summed by Hospitalisations. Each raw row is an aggregate group, not an individual. Car occupants include driver, passenger and unknown position. Driver and passenger age shares use separate same-role, same-year denominators. The motorcycle age plot divides the selected counterparty count by all motorcycle hospitalisations in that age group and year; its reference divides by all ages in that year.</p><p>Cyclist index = count / same-group 2019 count &times; 100. Age contributions use the net increase from 2019 to 2020. Pedestrian average bed days per case = (SUM(Bed days) &minus; SUM(Died_bed_days)) / SUM(Hospitalisations). Whole-period summaries recompute this from additive sums, not yearly averages. Zero denominators show No data.</p><p>The source includes bed-day-only rows with zero hospitalisations; their bed days are retained. Every Traffic row satisfies cases minus deaths = hospitalisations when the workbook's blank case/death cells contribute zero; all 83,854 blank death-bed-day rows have no positive death count. These verified blank death-bed-day cells contribute zero to the sum. Other missing or suppressed values are not replaced. Missing age remains in the national data, including the Other or unknown category.</p><p>Explore retains the earlier pedestrian and motor-vehicle analyses, including sex, age, counterparty and residence, using the same native joint CSVs. Remoteness refers to residence, not crash location. State and First Nations tables keep their own dimensions. New stories contain no State ? age ? road-user joins.</p>${referenceBlock(["BITRE23", "DICT23"])}<h3>Events, studies and recording changes</h3><p>Open an entry to see its explanation, illustration and original sources. Each entry retains its own geography, period and dataset scope. Illustrative photographs are labelled separately from research figures.</p>${
-    (ledger?.events || [])
-      .map(
-        (e) =>
-          `<details class="event-entry" id="event-${escape(e.id)}" data-event="${escape(e.id)}"><summary>${escape(e.title)}</summary><p class="source-note">${escape(e.date)} &middot; ${escape([...new Set(e.sourceIds.map(evidenceType))].join(" / "))} &middot; ${escape(e.jurisdiction)} &middot; ${escape(EVENT_KINDS[e.kind])}<br>Dataset scope: ${e.versions.map((v) => (v === "school" ? "Primary BITRE 2011&ndash;2021" : "Data Hub comparison 2017&ndash;2023")).join("; ")}</p>${evidenceMedia([eventImages[e.id]])}<p>${escape(e.summary)} ${escape(citationText(e.sourceIds))}</p><p class="source-note">${escape(e.caveat)}</p><p>${ledger.sources
-            .filter((s) => e.sourceIds.includes(s.id))
+  <section id="measure"><h2>Hospitalisations are episodes of care.</h2><p>The primary dataset is BITRE’s September 2023 publication for calendar years 2011–2021, sourced from AIHW hospital records. It covers confirmed admissions for road traffic injury, excluding in-hospital deaths under the published inclusion rules. ${citationLinks(["BITRE23", "DICT23"])}</p><p>Counts are not crashes, unique people, population-adjusted rates or risk per journey. State and remoteness refer to residence. Age bands have unequal widths. First Nations suppression and incomplete coverage remain visible.</p><p>Victoria’s separate case study uses police-recorded injured persons and distinct crashes, not confirmed admissions. Its 2026 snapshot ends on 28 March. Its map is supplementary and never added to BITRE totals. ${citationLinks(["VIC"])}</p><p>Recording changes affect comparability: Victoria from July 2012; NSW from June 2017. Dashed connectors mark the recording changes between 2011–2012 and 2016–2017. ${citationLinks(["DICT23"])}</p>${referenceBlock(["BITRE23", "DICT23", "VIC"])}</section>
+  <section id="provenance" aria-labelledby="provenance-title">
+    <h2 id="provenance-title">From source to screen.</h2>
+    <p class="journey-intro">Follow the data from the published workbooks to the values in each chart.</p>
+    <ol class="data-journey" aria-label="Four stages from source to chart">
+      <li><strong>Published workbooks</strong><p>Start with the National, State and First Nations tables. Keep each table's scope and definitions.</p></li>
+      <li><strong>KNIME processing</strong><p>Filter and group the source data in the native workflow. Keep the processing steps traceable.</p></li>
+      <li><strong>Verified CSV exports</strong><p>Check the outputs against the source tables. Preserve the exports used by the website.</p></li>
+      <li><strong>Interactive D3 charts</strong><p>Display counts and defined comparisons. Use each chart's data table to check its values.</p></li>
+    </ol>
+    <details class="processing-details"><summary>Processing and validation details</summary>
+      <div class="processing-details-body"><p><strong>Published workbooks.</strong> National, jurisdiction and First Nations tables retain their own dimensions and definitions.</p><p><strong>Native KNIME workflow.</strong> The final workflow has 256 native nodes. All nodes were executed and the four new exports were reconciled against the National raw table and published T1/T2 controls on 2 December 2026. The portable archive includes sources and exports and is reset for reexecution; the executed local workflow and validation record are retained.</p><p><strong>Verified CSV exports.</strong> Fourteen original export hashes are preserved. The additional all-road-user, pedestrian, motor-vehicle and pedestrian-bed-day CSVs are native KNIME outputs. An independent source check confirms every joint count and additive pedestrian total. No unsupported joins or imputed suppressed values.</p><p><strong>D3 charts.</strong> Browser calculations are descriptive differences and explicitly defined proportions. Values can be checked in chart tables and native downloads.</p>
+      <h3>Native road-user processing</h3>
+      <ol class="method-flow">
+        <li><strong>Embedded national workbook</strong><span>Traffic selection (existing preparation, node #12).</span></li>
+        <li><strong>Road-user Row Filters</strong><span>Pedestrian and included motor-vehicle categories.</span></li>
+        <li><strong>GroupBy</strong><span>Group by year, recorded sex, road user, age, counterparty and residence; sum hospitalisations.</span></li>
+        <li><strong>CSV Writers</strong><span>Write four verified detail and additive source tables.</span></li>
+        <li><strong>Browser JSON &amp; D3</strong><span>Age &times; sex aggregation, selected-year breakdowns, shares, indexed comparisons and heatmap.</span></li>
+      </ol>
+      <p class="source-note">These steps are implemented and executed. The browser sums only dimensions present in the native joint table; no unsupported cross-tabulation is inferred.</p>
+      </div>
+    </details>
+    <details id="native-downloads"><summary>Download native exports and additional detail CSVs</summary><ul class="native-exports">${
+      data
+        ? [
+            ...Object.keys(data.sourceHashes),
+            "pedestrian-story-detail.csv",
+            "vehicle-story-detail.csv",
+            "road-user-story-detail.csv",
+            "pedestrian-bed-days.csv",
+          ]
             .map(
-              (s) =>
-                `<a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a>`,
+              (name) =>
+                `<li><a href="/data/v12/${escape(name)}" download>${escape(exportLabels[name] || name)}</a><small>${escape(name)}</small></li>`,
             )
-            .join(
-              " &middot; ",
-            )}</p>${referenceBlock(ledger.sources.filter((s) => e.sourceIds.includes(s.id)))}</details>`,
-      )
-      .join("") || "<p>Event research is unavailable. Reload to retry.</p>"
-  }</section>
-  <section id="references"><h2>Read the original sources.</h2><p>The original research ledger and additional guidance retain their recorded access dates below. Sources retain their original measures, populations and periods.</p>${sources.length ? `<ul class="source-index">${sources.map((s) => `<li class="reference"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} &middot; accessed ${escape(s.accessedAt)}</p>${s.populationMeasure ? `<p class="source-note">${escape(s.geography)} &middot; ${escape(s.period)} &middot; ${escape(s.populationMeasure)}</p>` : ""}<details class="road-reference-disclosure"><summary>APA 7 reference</summary>${referenceBlock([s])}</details><details><summary>Related illustration and credits</summary>${evidenceMedia([sourceImages[s.id]])}</details></li>`).join("")}</ul>` : "" || "<p>Research sources are unavailable. Numeric charts can still be explored. Reload to retry.</p>"}<p><a href="https://discover.data.vic.gov.au/dataset/crash-stats-data-extract" target="_blank" rel="noopener noreferrer">Victoria crash statistics</a> · ABS ASGS 2021 boundary attribution: CC BY 4.0 · optional OpenStreetMap basemap attribution is shown on the map.</p></section>
+            .join("")
+        : "<li>Data is still loading or unavailable. Reload to retry.</li>"
+    }</ul></details><p>Absolute change = comparison − baseline. Percentage change = (comparison − baseline) / baseline × 100. A zero baseline has no defined percentage change. Indexed comparison = current count / 2019 group count × 100. Vehicle heatmap percentage change uses each group’s own 2019 baseline. Age × sex bars use equal absolute scales; the combined other/missing sex category stays in the table.</p><p class="source-note">Workbook-specific redistribution terms remain under review. Source links and attribution are retained; this project does not assert a new licence over source data.</p>${referenceBlock(["BITRE23", "DICT23"])}</section>
+  <section id="versions"><h2>Two publications. Two series.</h2><p><strong>Primary:</strong> BITRE hospitalisations · 2011–2021 · September 2023 publication. This is the course dataset used throughout Story and the hospitalisation explorer.</p><p><strong>Comparison:</strong> Data Hub hospitalisations · 2017–2023 · downloaded 21 November 2026. Revised values are kept separate; they do not extend the primary line.</p><p>For 2021, the primary total is 39,505 and the comparison total is 38,959. ${citationLinks(["BITRE23", "DATAHUB"])} That difference is a version issue, not a change that occurred between two years. No reviewed revision notice reconciles the exact difference.</p><div id="version-charts"></div>${referenceBlock(["BITRE23", "DATAHUB"])}</section>
+  <section id="research"><h2>What does the evidence support?</h2>
+    <p>Read the full findings and actions in each road-user story. Use this index to check which source supports an action and where its scope ends.</p>
+    <dl class="method-evidence-levels"><div><dt>Observation</dt><dd>A calculation from the displayed dataset.</dd></div><div><dt>Context</dt><dd>A documented event in a relevant period.</dd></div><div><dt>Research</dt><dd>A study with its own population and method. Association alone does not establish causation.</dd></div></dl>
+    ${actionSourceIndex()}
+    <p class="source-note">Source-checked does not mean expert-approved. These sources do not establish an exact national causal effect or guarantee a local intervention benefit.</p>
+    <h3>Road-user story calculations</h3><p>All five stories use National raw, filtered to Cause of injury = Traffic, summed by Hospitalisations. Each raw row is an aggregate group, not an individual. Car occupants include driver, passenger and unknown position. Driver and passenger age shares use separate same-role, same-year denominators. The motorcycle age plot divides the selected counterparty count by all motorcycle hospitalisations in that age group and year; its reference divides by all ages in that year.</p><p>Cyclist index = count / same-group 2019 count &times; 100. Age contributions use the net increase from 2019 to 2020. Pedestrian average bed days per case = (SUM(Bed days) &minus; SUM(Died_bed_days)) / SUM(Hospitalisations). Whole-period summaries recompute this from additive sums, not yearly averages. Zero denominators show No data.</p><p>The source includes bed-day-only rows with zero hospitalisations; their bed days are retained. Every Traffic row satisfies cases minus deaths = hospitalisations when the workbook's blank case/death cells contribute zero; all 83,854 blank death-bed-day rows have no positive death count. These verified blank death-bed-day cells contribute zero to the sum. Other missing or suppressed values are not replaced. Missing age remains in the national data, including the Other or unknown category.</p><p>Explore provides cross-group comparisons. Additional pedestrian analyses open from the Pedestrians story; motor-vehicle residence is a local comparison option. Both use the existing native joint CSVs. Remoteness refers to residence, not crash location. State and First Nations tables keep their own dimensions. New stories contain no State ? age ? road-user joins.</p>${referenceBlock(["BITRE23", "DICT23"])}<h3>Events and research by period</h3>
+    ${(ledger?.events || []).map((e) => `<article class="event-entry" id="event-${escape(e.id)}" data-event="${escape(e.id)}"><h3>${escape(e.title)}</h3><p class="source-note">${escape(e.date)} &middot; ${escape(e.jurisdiction)} &middot; ${escape(EVENT_KINDS[e.kind])}<br>Series: ${e.versions.map((v) => (v === "school" ? "Primary BITRE 2011&ndash;2021" : "Data Hub comparison 2017&ndash;2023")).join("; ")}</p><p>${escape(e.summary)} ${citationLinks(e.sourceIds)}</p><p class="source-note"><strong>Limit:</strong> ${escape(e.caveat)}</p></article>`).join("") || "<p>Event research is unavailable. Reload to retry.</p>"}
+    <p><a href="#view=story" data-view="story">Return to The story</a> for the charts and their related context.</p>
+  </section>
+  <section id="references"><h2>References.</h2>${allReferences()}<details><summary>Source scope, access dates and illustrations</summary><p>The original research ledger and additional guidance retain their recorded access dates below. Sources retain their original measures, populations and periods.</p>${sources.length ? `<ul class="source-index">${sources.map((s) => `<li class="reference"><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a><p class="source-note">${escape(s.locator)} &middot; accessed ${escape(s.accessedAt)}</p>${s.populationMeasure ? `<p class="source-note">${escape(s.geography)} &middot; ${escape(s.period)} &middot; ${escape(s.populationMeasure)}</p>` : ""}<details><summary>Related illustration and credits</summary>${evidenceMedia([sourceImages[s.id]])}</details></li>`).join("")}</ul>` : "" || "<p>Research sources are unavailable. Numeric charts can still be explored. Reload to retry.</p>"}</details><p><a href="https://discover.data.vic.gov.au/dataset/crash-stats-data-extract" target="_blank" rel="noopener noreferrer">Victoria crash statistics</a> · ABS ASGS 2021 boundary attribution: CC BY 4.0 · optional OpenStreetMap basemap attribution is shown on the map.</p></section>
   <section><h2>About this project</h2><p>WASSER · COS30045 Data Visualisation · Nguyen Ngoc Lam Dan and Pham Tran Anh Duy. GenAI assisted coding, research and drafting; source values are checked against native outputs. No AI-generated advice runs on this website. Accessibility includes keyboard and touch selection, tables, visible focus and reduced motion.</p></section></div></div>`;
-  if (data && state.showVersions) {
+  structureMethods(host);
+  if (data) {
     const target = host.querySelector("#version-charts");
     target.innerHTML =
       '<h3>Primary · 2011–2021</h3><div id="primary-version"></div><h3>Data Hub comparison · 2017–2023</h3><div id="comparison-version"></div>';

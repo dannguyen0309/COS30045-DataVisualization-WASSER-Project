@@ -161,31 +161,6 @@ strong {
 .site-header #audience-help {
   font-size: 13px;
 }
-.story-view .site-header {
-  background: var(--ink);
-  border-color: #3e4857;
-  color: white;
-}
-.story-view .site-header .brand {
-  color: white;
-}
-.story-view .site-header button {
-  color: #f6f7f9;
-  border-color: #556174;
-}
-.story-view .site-header nav button {
-  border-color: transparent;
-}
-.story-view .site-header nav button[aria-current="page"] {
-  background: #f6f7f9;
-  color: var(--ink);
-}
-.story-view .site-header button:hover {
-  background: #2b3748;
-}
-.story-view .site-header nav button[aria-current="page"]:hover {
-  background: #e1e6f0;
-}
 main {
   min-height: 65vh;
 }
@@ -569,7 +544,7 @@ label {
 select {
   max-width: 100%;
   min-width: 115px;
-  font-size: 14px;
+  font-size: var(--control-font-size, 14px);
   background: #fff;
 }
 .checkbox-label {
@@ -697,7 +672,7 @@ svg text {
   font-variant-numeric: tabular-nums;
 }
 .axis text {
-  font-size: 11px;
+  font-size: 12px;
 }
 .axis path,
 .axis line {
@@ -1155,42 +1130,152 @@ legend {
   background: var(--paper, #f7f8fa);
   border-bottom: 1px solid #d7dce5;
 }
-.road-story-tabs[hidden] { display: none; }
-.road-story-tabs a { white-space: nowrap; padding: 17px 0; min-height: 48px; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; }
-.road-story-tabs a[aria-current="page"] { color: #3454d1; background: transparent; border-bottom-color: currentColor; font-weight: 700; }
-.road-story-tabs a:hover { color: #3454d1; }
-#road-story-screen { max-width: 1280px; margin: auto; padding: 0 32px; }
-.road-story-intro { max-width: 850px; padding-bottom: 2rem; }
-.road-local-controls { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; margin: 16px 0; }
-.road-local-controls label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; max-width: 100%; }
-.road-local-controls select { min-height: 44px; max-width: 100%; }
-.road-local-controls details { flex-basis: 100%; }
-.road-story-chart { overflow-x: auto; overscroll-behavior-x: contain; }
-.road-story-chart svg { display: block; min-width: 280px; }
-#ru-car-stack-chart svg { min-width: 540px; }
-#ru-ped-heat-chart svg { min-width: 740px; }
-.chart-key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; margin: 8px 0; }
-.chart-key span:first-child { color: #3454d1; }
-.chart-key span:nth-child(2) { color: #08756e; }
-.chart-key.cycle-key span:first-child { color: #08756e; }
-.chart-key.cycle-key span:nth-child(2) { color: #535e70; }
-.road-action { padding: 64px 0; border-top: 1px solid #d7dce5; max-width: 960px; margin: auto; }
-.road-action h2 { font-family: "Newsreader", Georgia, serif; font-size: clamp(2rem, 5vw, 3.5rem); }
-.road-action dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px 32px; }
-.road-action dt { font-weight: 700; }
-.road-action dd { margin: 0; line-height: 1.7; }
-.road-action details { margin-top: 24px; }
-.road-action-sources article { padding: 24px 0; border-bottom: 1px solid #d7dce5; }
-.road-story-ending { padding: 24px 0 64px; font-size: 14px; }
-#story-screen > .road-story-ending { max-width: 1280px; margin: auto; padding: 24px 24px 64px; }
-.road-data-status { margin: 24px 0; padding: 20px; background: #eef0f3; }
-@media(max-width:700px) {
-  #road-story-screen { padding: 0 20px; }
-  .road-story-tabs { gap: 22px; padding: 0 20px; }
-  .road-action { padding: 40px 0; }
-  .road-action dl { display: block; }
-  .road-action dt { margin: 22px 0 8px; }
-  .road-local-controls > label { width: 100%; }
+.road-story-tabs[hidden] {
+  display: none;
+}
+.road-story-tabs a {
+  white-space: nowrap;
+  padding: 17px 0;
+  min-height: 48px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 2px solid transparent;
+}
+.road-story-tabs a[aria-current="page"] {
+  color: #3454d1;
+  background: transparent;
+  border-bottom-color: currentColor;
+  font-weight: 700;
+}
+.road-story-tabs a:hover {
+  color: #3454d1;
+}
+#road-story-screen {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 32px;
+}
+.road-story-intro {
+  max-width: 850px;
+  padding-bottom: 2rem;
+}
+.road-local-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 16px;
+  margin: 16px 0;
+}
+.road-local-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  max-width: 100%;
+}
+.road-local-controls select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.road-local-controls details {
+  flex-basis: 100%;
+}
+.road-story-chart {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.road-story-chart svg {
+  display: block;
+  min-width: 280px;
+}
+#ru-car-stack-chart svg {
+  min-width: 540px;
+}
+#ru-ped-heat-chart svg {
+  min-width: 740px;
+}
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.chart-key span:first-child {
+  color: #3454d1;
+}
+.chart-key span:nth-child(2) {
+  color: #08756e;
+}
+.chart-key.cycle-key span:first-child {
+  color: #08756e;
+}
+.chart-key.cycle-key span:nth-child(2) {
+  color: #535e70;
+}
+.road-action {
+  padding: 64px 0;
+  border-top: 1px solid #d7dce5;
+  max-width: 960px;
+  margin: auto;
+}
+.road-action h2 {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+.road-action dl {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 20px 32px;
+}
+.road-action dt {
+  font-weight: 700;
+}
+.road-action dd {
+  margin: 0;
+  line-height: 1.7;
+}
+.road-action details {
+  margin-top: 24px;
+}
+.road-action-sources article {
+  padding: 24px 0;
+  border-bottom: 1px solid #d7dce5;
+}
+.road-story-ending {
+  padding: 24px 0 64px;
+  font-size: 14px;
+}
+#story-screen > .road-story-ending {
+  max-width: 1280px;
+  margin: auto;
+  padding: 24px 24px 64px;
+}
+.road-data-status {
+  margin: 24px 0;
+  padding: 20px;
+  background: #eef0f3;
+}
+@media (max-width: 700px) {
+  #road-story-screen {
+    padding: 0 20px;
+  }
+  .road-story-tabs {
+    gap: 22px;
+    padding: 0 20px;
+  }
+  .road-action {
+    padding: 40px 0;
+  }
+  .road-action dl {
+    display: block;
+  }
+  .road-action dt {
+    margin: 22px 0 8px;
+  }
+  .road-local-controls > label {
+    width: 100%;
+  }
 }
 @media print {
   .site-header,

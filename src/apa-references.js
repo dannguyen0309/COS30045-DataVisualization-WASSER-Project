@@ -7,10 +7,30 @@ const dict =
 const abs =
   "https://www.abs.gov.au/articles/sub-annual-motor-vehicle-use-estimates-july-2019-june-2020";
 const R = {
-  VICP1: ["Transport Victoria. (n.d.).", "The probationary kit", ".", "https://transport.vic.gov.au/road-and-active-transport/registration-and-licensing/licences/probationary-licence/the-probationary-kit"],
-  NSWCYCLE: ["Transport for NSW. (2020, December).", "Cycleway design toolbox: Designing for cycling and micromobility", ".", "https://www.transport.nsw.gov.au/system/files?file=media%2Fdocuments%2F2022%2FCycleway-Design-Toolbox-Web_0.pdf"],
-  VICMEMS: ["Transport Victoria. (2023, November).", "Motorcycle enhanced maintenance scheme route trial", ".", "https://transport.vic.gov.au/news-and-resources/projects/motorcycle-enhanced-maintenance-scheme-route-trial"],
-  WACROSS: ["Fraser, M., & Meuleners, L. (2018, December).", "Safer road crossings for pedestrians including older pedestrians and pedestrians with disabilities", "(Report No. RR18-07). Curtin–Monash Accident Research Centre.", "https://www.wa.gov.au/system/files/2021-08/SaferRoadCrossingsPedestriansOlderPedestriansDisabilities_1.PDF"],
+  VICP1: [
+    "Transport Victoria. (n.d.).",
+    "The probationary kit",
+    ".",
+    "https://transport.vic.gov.au/road-and-active-transport/registration-and-licensing/licences/probationary-licence/the-probationary-kit",
+  ],
+  NSWCYCLE: [
+    "Transport for NSW. (2020, December).",
+    "Cycleway design toolbox: Designing for cycling and micromobility",
+    ".",
+    "https://www.transport.nsw.gov.au/system/files?file=media%2Fdocuments%2F2022%2FCycleway-Design-Toolbox-Web_0.pdf",
+  ],
+  VICMEMS: [
+    "Transport Victoria. (2023, November).",
+    "Motorcycle enhanced maintenance scheme route trial",
+    ".",
+    "https://transport.vic.gov.au/news-and-resources/projects/motorcycle-enhanced-maintenance-scheme-route-trial",
+  ],
+  WACROSS: [
+    "Fraser, M., & Meuleners, L. (2018, December).",
+    "Safer road crossings for pedestrians including older pedestrians and pedestrians with disabilities",
+    "(Report No. RR18-07). Curtin–Monash Accident Research Centre.",
+    "https://www.wa.gov.au/system/files/2021-08/SaferRoadCrossingsPedestriansOlderPedestriansDisabilities_1.PDF",
+  ],
   BITRE23: [
     "Bureau of Infrastructure and Transport Research Economics. (2023b, September 22).",
     "Hospitalised injury",
@@ -122,6 +142,22 @@ const R = {
 };
 R.DICT = R.DICT23;
 R.ABS2020 = R.ABS20;
+function referenceOrder(a, b) {
+  const parts = (id) => {
+    const text = R[id]?.[0] || id;
+    const match = text.match(/^(.*?) \(([^)]+)\)/);
+    return match
+      ? [match[1], match[2].startsWith("n.d.") ? "" : match[2]]
+      : [text, ""];
+  };
+  const x = parts(a),
+    y = parts(b);
+  return (
+    x[0].localeCompare(y[0]) ||
+    x[1].localeCompare(y[1]) ||
+    (R[a]?.[1] || a).localeCompare(R[b]?.[1] || b)
+  );
+}
 export const evidenceType = (id) =>
   ({
     BITRE23: "Official dataset",
@@ -152,7 +188,7 @@ export function referenceBlock(items) {
         .map((x) => (typeof x === "string" ? x : x.id))
         .map((id) => ({ DICT: "DICT23", ABS2020: "ABS20" })[id] || id),
     ),
-  ].sort((a, b) => (R[a]?.[0] || a).localeCompare(R[b]?.[0] || b));
+  ].sort(referenceOrder);
   return `<div class="apa-references"><strong>${ids.length === 1 ? "Reference (APA 7)" : "References (APA 7)"}</strong>${ids
     .map((id) => {
       const r = R[id];
@@ -166,6 +202,10 @@ export function referenceBlock(items) {
 }
 
 const C = {
+  VICP1: "Transport Victoria, n.d.",
+  NSWCYCLE: "Transport for NSW, 2020",
+  VICMEMS: "Transport Victoria, 2023",
+  WACROSS: "Fraser & Meuleners, 2018",
   BITRE23: "Bureau of Infrastructure and Transport Research Economics, 2023b",
   DICT23: "Bureau of Infrastructure and Transport Research Economics, 2023a",
   ABS20: "Australian Bureau of Statistics, 2020",
@@ -194,4 +234,19 @@ export function citationText(ids) {
     [...new Set(ids.map((id) => C[id]).filter(Boolean))].sort().join("; ") +
     ")"
   );
+}
+// Link author–date citations to the same source used by the full reference list.
+export function citationLinks(ids) {
+  const canonical = [
+    ...new Set(
+      ids.map((id) => ({ DICT: "DICT23", ABS2020: "ABS20" })[id] || id),
+    ),
+  ]
+    .filter((id) => C[id] && R[id])
+    .sort(referenceOrder);
+  if (!canonical.length) return "";
+  return `<span class="inline-citation">(${canonical.map((id) => `<a href="${escape(R[id][3])}" target="_blank" rel="noopener noreferrer" title="${escape(R[id][1])}">${escape(C[id])}</a>`).join("; ")})</span>`;
+}
+export function allReferences() {
+  return referenceBlock(Object.keys(R));
 }

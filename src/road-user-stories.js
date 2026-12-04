@@ -1,24 +1,14 @@
 // Derived from the existing verified KNIME road-user export; no additional joins.
-import { bars, lines, escape, number } from "./charts.js";
+import { bars, escape, number } from "./charts.js";
 import { pyramid, heatmap, ageSort } from "./road-user-charts.js";
-import { referenceBlock, citationText } from "./apa-references.js";
-import {
-  makeRoadConclusion,
-  renderRoadConclusion,
-} from "./road-recommendations.js";
+import { referenceBlock, citationLinks } from "./apa-references.js";
 export const STORY_IDS = {
   pedestrian: [
-    "pedestrian-trend",
     "pedestrian-age-sex",
     "pedestrian-counterparty",
     "pedestrian-remoteness",
   ],
-  vehicle: [
-    "vehicle-trend",
-    "vehicle-comparison",
-    "vehicle-breakdown",
-    "vehicle-counterparty",
-  ],
+  vehicle: ["vehicle-comparison", "vehicle-breakdown", "vehicle-counterparty"],
 };
 export const MOTOR_GROUPS = {
   "Car occupants": ["Car driver", "Car passenger", "Car unknown position"],
@@ -232,7 +222,7 @@ const options = (values, selected, allLabel = "All groups") =>
 const yearSelect = (view, years, year, id = `${view}-year`) =>
   `<label for="${id}">Selected year <select id="${id}" data-road-year="${view}">${options(years, year)}</select></label>`;
 const evidence = (s) =>
-  `<details class="evidence-note" id="proof-${s.id}"><summary>Source and interpretation</summary><p>${escape(s.context)} ${escape(citationText(s.refs))}</p><details class="road-reference-disclosure" id="refs-${s.id}"><summary>References (APA 7)</summary>${referenceBlock(s.refs)}</details></details>`;
+  `<details class="evidence-note" id="proof-${s.id}"><summary>Source and interpretation</summary><p>${escape(s.context)} ${citationLinks(s.refs)}</p><details class="road-reference-disclosure" id="refs-${s.id}"><summary>References (APA 7)</summary>${referenceBlock(s.refs)}</details></details>`;
 const descriptor = (s) => ({
   title: s.chart,
   finding: s.finding,
@@ -308,30 +298,7 @@ export function renderRoadStory(
       valid = false;
     }
   const patch = (extra) => update({ ...extra, context: "", item: "" });
-  const yearPatch = (y) => patch({ [`${view}Year`]: Number(y) });
   const sections = [];
-  sections.push({
-    id: `${view}-trend`,
-    chapter: "When",
-    title: pedestrian
-      ? "A fall in 2020. A partial recovery."
-      : "A decline, but not a full recovery.",
-    chart: `${pedestrian ? "Pedestrian" : "Motor-vehicle road-user"} hospitalisations, 2011–2021`,
-    guide:
-      "Select a point to change the year used by the chapters below. The full annual series remains visible.",
-    finding: `The national story showed a decline in 2020. For ${pedestrian ? "pedestrians" : "the included motor-vehicle road users"}, recorded admissions fell from ${number(get(2019))} to ${number(get(2020))} (${change(get(2019), get(2020))}), then reached ${number(get(2021))} in 2021.`,
-    limits:
-      "These are hospital admission episodes, not crashes or individual risk. Recording changes affect comparisons.",
-    context: trendContext,
-    refs: TREND_REFS,
-    kind: "line",
-    rows: annual,
-    headers: ["Year", "Hospitalisations"],
-    csv: annual.map((r) => [r.year, r.total]),
-    next: pedestrian
-      ? "Who was represented in the selected year?"
-      : "Which vehicle groups changed differently?",
-  });
   if (pedestrian && valid) {
     const rows = detail.pedestrian.ageSex
       .filter((r) => r.year === year)
@@ -428,7 +395,7 @@ export function renderRoadStory(
       title: "Not every vehicle followed the same pattern.",
       chart: "Motor-vehicle groups across 2011–2021",
       guide:
-        "Select a cell to set both year and vehicle group for the following chapters. The heatmap itself retains all groups and years.",
+        "Select a cell to choose a group and year for the detail charts below.",
       finding: `Between 2019 and 2020, car occupants changed ${change(d.count(2019, car), d.count(2020, car))}, while pick-up/van occupants changed ${change(d.count(2019, van), d.count(2020, van))}. The overall decline hides different trajectories.`,
       limits:
         "Counts and changes do not rank vehicle safety without exposure data.",
@@ -511,70 +478,27 @@ export function renderRoadStory(
           ? total(linkedRows(detail, view, "counterparty", year, scope))
           : null
         : d.count(year, MOTOR_GROUPS[group]);
-  const selectedCount = get(year),
-    share =
-      (100 * selectedCount) /
-      data.series.school.find((r) => r.year === year).total;
-  const kpis = [
-    ["All included admissions", number(selectedCount)],
-    [
-      "Change from previous year",
-      year > 2011 ? change(get(year - 1), selectedCount) : "No prior year",
-    ],
-    ["Share of national admissions", share.toFixed(1) + "%"],
-    ["Current detail selection", scopeLabel],
-  ];
   const controls = pedestrian
     ? `<label for="ped-age">Age focus <select id="ped-age" data-pedestrian-age>${options(["All", ...AGE_GROUPS], age, "All ages")}</select></label>`
     : `<label for="vehicle-group">Vehicle focus <select id="vehicle-group" data-vehicle-group>${options(["All", ...Object.keys(MOTOR_GROUPS)], group)}</select></label>`;
-  const conclusion = makeRoadConclusion({
-    view,
-    year,
-    scope,
-    scopeLabel,
-    annual,
-    detailValid: valid,
-    selectedCount: detailCount,
-    types: d.types,
-    breakdown: state.vehicleBreakdown,
-    breakdownRows:
-      sections.find((s) => s.id === "vehicle-breakdown")?.rows || [],
-    counterparty: valid
-      ? linkedRows(detail, view, "counterparty", year, scope)
-      : [],
-    ages: valid
-      ? linkedRows(detail, view, "age", year, pedestrian ? "All" : scope)
-      : [],
-    residence:
-      valid && pedestrian
-        ? linkedRows(detail, view, "remoteness", year, scope)
-        : [],
-  });
-  host.innerHTML = `<div class="reading-header"><h1>${pedestrian ? "Walking on Australia’s roads." : "Different vehicles. Different injury patterns."}</h1><p>${pedestrian ? "From the national decline to the people, collision circumstances and residential patterns behind pedestrian admissions." : "Follow the national decline into different motor-vehicle groups, then investigate who was admitted and the recorded collision circumstances."}</p><p class="source-note">BITRE · Australia · 2011–2021 · September 2023 publication. ${pedestrian ? "Pedestrians only." : "Excludes pedestrians, pedal cyclists and other/unknown road users."}</p><div class="road-kpis" aria-label="Overview for ${year}">${kpis.map(([l, v]) => `<div><span>${escape(l)}</span><strong>${escape(v)}</strong></div>`).join("")}</div><p class="source-note">Overview: ${year}; first three metrics describe all included groups, not the detail selection.</p><button class="text-button" data-view="story" data-story-compare>Return to the national comparison</button></div><div class="road-controls">${yearSelect(view, d.years, year)}${controls}<button data-road-reset="${view}">Clear focus</button><span role="status">${escape(scopeLabel)} · ${year} · ${number(detailCount)} admissions in focus</span></div><nav class="chapter-nav road-chapters" aria-label="${view} chapters">${sections.map((s) => `<a href="#section-${s.id}" data-road-section="section-${s.id}">${escape(s.chapter)}</a>`).join("")}<a href="#section-${view}-conclusion" data-road-section="section-${view}-conclusion">Implications</a></nav>${!valid ? `<p role="status" class="road-status">${detailError || detail ? "Detailed data could not be validated." : "Loading detailed data…"} Annual figures remain available.</p>` : ""}${sections.map((s, i) => `<section class="story-section road-story-section" id="section-${s.id}" tabindex="-1"><div class="story-copy"><p class="road-chapter-label">${String(i + 1).padStart(2, "0")} · ${escape(s.chapter)}</p><h2>${escape(s.title)}</h2><p>${escape(s.finding)}</p><p>${escape(s.limits)}</p>${evidence(s)}</div><div class="story-figure"><h3>${escape(s.chart)}</h3><p class="chart-guide">${escape(s.guide || "")}</p>${s.controls || ""}<div class="chart" id="${s.id}"></div><p class="source-note">${escape(note)}${s.native ? " " + escape(detailNote) : ""}</p><div class="chart-actions"><button data-context="${s.id}">Check the evidence</button><button data-table="${s.id}">Read the data</button></div>${sections[i + 1] ? `<a class="next-section" href="#section-${sections[i + 1].id}" data-road-section="section-${sections[i + 1].id}">${escape(s.next || "Continue")} <span aria-hidden="true">↓</span></a>` : `<a class="next-section" href="#section-${view}-conclusion" data-road-section="section-${view}-conclusion">What could help reduce harm? <span aria-hidden="true">↓</span></a>`}</div></section>`).join("")}${renderRoadConclusion(conclusion, view)}<section class="evidence-ending road-ending"><div><h2>Keep exploring the evidence.</h2><p>Compare the other road-user story for the same year, inspect the data, or review the research behind the proposed actions.</p><div class="ending-actions"><button class="primary-link" data-view="${pedestrian ? "vehicle" : "pedestrian"}" data-carry-road-year="${year}">Compare ${pedestrian ? "motor-vehicle" : "pedestrian"} patterns in ${year}</button>${!pedestrian ? '<button data-screen="vehicle-residence">Explore residential remoteness</button>' : '<button data-screen="national">Explore national data</button>'}<button data-view="methods" data-method-section="research">Read the evidence</button></div></div><div class="reading-notes"><h3>One story, shared responsibility.</h3><p>Read the other road-user perspective before assessing options within the Safe System framework.</p></div></section>`;
+  host.innerHTML = `${pedestrian ? '<p class="explore-intro">Inspect recorded sex by age, collision classifications and residential remoteness. Counts do not measure individual risk.</p>' : ""}<div class="road-controls">${yearSelect(view, d.years, year)}${controls}<button data-road-reset="${view}">Clear focus</button><span role="status">${escape(scopeLabel)} · ${year} · ${number(detailCount)} admissions in focus</span></div>${!valid ? `<p role="status" class="road-status">${detailError || detail ? "Detailed data could not be validated." : "Loading detailed data…"} Filters and source links remain available.</p>` : ""}${sections.map((s) => (s.kind === "heat" ? `<section class="comparison-overview" id="section-${s.id}"><header><h3>${escape(s.chart)}</h3><p class="chart-guide">${escape(s.guide)}</p>${s.controls}</header><p class="source-note heatmap-scroll-hint">Scroll the chart sideways on a narrow screen. Every cell can be selected with keyboard or touch.</p><div class="chart" id="${s.id}"></div><p class="finding">${escape(s.finding)} ${citationLinks(["BITRE23"])}</p><p class="source-note">${escape(s.limits)} ${escape(note)}</p><div class="chart-actions"><button data-context="${s.id}">Check the evidence</button><button data-table="${s.id}">Read the data</button></div></section>` : `<section class="story-section road-story-section" id="section-${s.id}" tabindex="-1"><div class="story-copy"><h2>${escape(s.title)}</h2><p>${escape(s.finding)} ${citationLinks(["BITRE23"])}</p><p>${escape(s.limits)}</p>${evidence(s)}</div><div class="story-figure"><h3>${escape(s.chart)}</h3><p class="chart-guide">${escape(s.guide || "")}</p>${s.controls || ""}<div class="chart" id="${s.id}"></div><p class="source-note">${escape(note)}${s.native ? " " + escape(detailNote) : ""} ${citationLinks(["BITRE23"])}</p><div class="chart-actions"><button data-context="${s.id}">Check the evidence</button><button data-table="${s.id}">Read the data</button></div></div></section>`)).join("")}<div class="ending-actions"><button data-view="${pedestrian ? "pedestrian" : "story"}">${pedestrian ? "Back to the Pedestrians story" : "Back to the national story"}</button><button data-view="methods" data-method-section="provenance">Sources & methods</button></div>`;
+  if (!pedestrian) {
+    const comparison = host.querySelector(".comparison-overview");
+    comparison.insertAdjacentElement(
+      "afterend",
+      host.querySelector(".road-controls"),
+    );
+    comparison.insertAdjacentHTML(
+      "afterend",
+      '<h2 class="details-heading">Inspect a group and year</h2>',
+    );
+  }
   const descriptors = {};
   for (const s of sections) {
     const target = host.querySelector("#" + s.id),
       inspectRow = (r) =>
         inspect(s.id, r.label + (r.series ? " | " + r.series : ""));
-    if (s.kind === "line")
-      lines(
-        target,
-        [
-          {
-            label: pedestrian ? "Pedestrian" : "Motor-vehicle road users",
-            rows: s.rows,
-          },
-        ],
-        s.chart,
-        {
-          breaks: true,
-          height: 340,
-          selectedYear: year,
-          select: (r) => yearPatch(r.year),
-          selectLabel: "Activate to select year.",
-        },
-      );
-    else if (s.kind === "pyramid")
+    if (s.kind === "pyramid")
       pyramid(
         target,
         s.rows,
@@ -603,12 +527,12 @@ export function renderVehicleResidence(host, data, detail, state, inspect) {
       : "All";
   const rows = linkedRows(detail, "vehicle", "remoteness", year, group),
     id = "vehicle-residence";
-  host.innerHTML = `<p class="explore-intro">Explore the residential breakdown separately from the main vehicle story. This is usual residence, not crash location.</p><div class="control-row">${yearSelect(
+  host.innerHTML = `<p class="explore-intro">Compare residential remoteness within the selected motor-vehicle group. This is usual residence, not crash location.</p><div class="control-row">${yearSelect(
     "vehicle",
     data.series.school.map((r) => r.year),
     year,
     "vehicle-residence-year",
-  )}<label>Vehicle group <select data-vehicle-group>${options(["All", ...Object.keys(MOTOR_GROUPS)], group)}</select></label></div><article class="card full"><header><h2>Residential remoteness · ${year} · ${escape(group === "All" ? "All motor-vehicle groups" : group)}</h2><button data-context="${id}">Check the evidence</button><button data-table="${id}">Read the data</button></header><div class="chart" id="${id}"></div><p class="finding">${escape(topText(rows))}</p><p class="source-note">${escape(note)} ${escape(detailNote)}</p></article><button data-view="vehicle">Return to vehicle story</button>`;
+  )}<label>Vehicle group <select data-vehicle-group>${options(["All", ...Object.keys(MOTOR_GROUPS)], group)}</select></label></div><article class="card full"><header><h2>Residential remoteness · ${year} · ${escape(group === "All" ? "All motor-vehicle groups" : group)}</h2><button data-context="${id}">Check the evidence</button><button data-table="${id}">Read the data</button></header><div class="chart" id="${id}"></div><p class="finding">${escape(topText(rows))}</p><p class="source-note">${escape(note)} ${escape(detailNote)} ${citationLinks(DATA_REFS)}</p></article><button data-view="vehicle">Back to group comparisons</button>`;
   const s = barSection(
     id,
     "Residential remoteness",

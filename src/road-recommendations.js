@@ -1,7 +1,7 @@
 // GenAI-assisted: separate descriptive BITRE findings from externally sourced action options.
 import { escape, number } from "./charts.js";
 import {
-  citationText,
+  citationLinks,
   referenceBlock,
   evidenceType,
 } from "./apa-references.js";
@@ -14,7 +14,7 @@ const top = (rows) =>
 const share = (n, d) =>
   d > 0 ? `${((100 * n) / d).toFixed(1)}%` : "not available";
 const get = (rows, label) => rows.find((r) => r.label === label)?.value ?? 0;
-const cite = (ids) => escape(citationText(ids));
+const cite = (ids) => citationLinks(ids);
 const sourced = (text, ids) => `${escape(text)} ${cite(ids)}`;
 const ref = (ids) => referenceBlock(ids);
 // Guidance is not inferred from counts. All evaluation measures are proposed, not observed outcomes.

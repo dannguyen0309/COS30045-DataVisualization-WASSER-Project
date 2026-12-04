@@ -38,11 +38,18 @@ function hit(mark, label, select) {
       }
     });
 }
-export function monthlyDumbbell(
+export function countDumbbell(
   host,
   rows,
   title,
-  { baseline, comparison, select, selected },
+  {
+    baseline,
+    comparison,
+    select,
+    selected,
+    compactLabels = true,
+    showChange = false,
+  },
 ) {
   const { svg, width } = frame(host, rows.length * 36 + 80, title);
   const left = width < 420 ? 46 : 82,
@@ -51,7 +58,7 @@ export function monthlyDumbbell(
     .scaleLinear()
     .domain([0, d3.max(rows, (r) => Math.max(r.before, r.after)) || 1])
     .nice()
-    .range([left, width - 22]);
+    .range([left, width - (showChange ? 58 : 22)]);
   svg
     .append("g")
     .attr("class", "axis")
@@ -79,7 +86,9 @@ export function monthlyDumbbell(
     .append("text")
     .attr("x", 0)
     .attr("y", 5)
-    .text((r) => (width < 420 ? r.label.slice(0, 3) : r.label));
+    .text((r) =>
+      compactLabels && width < 420 ? r.label.slice(0, 3) : r.label,
+    );
   marks
     .append("line")
     .attr("x1", (r) => x(r.before))
@@ -113,6 +122,14 @@ export function monthlyDumbbell(
     .attr("fill", "transparent")
     .attr("stroke", (r) => (r.label === selected ? "#677183" : "none"))
     .attr("stroke-dasharray", "3 3");
+  if (showChange)
+    marks
+      .append("text")
+      .attr("class", "change-label")
+      .attr("x", width - 2)
+      .attr("y", 5)
+      .attr("text-anchor", "end")
+      .text((r) => `${r.difference > 0 ? "+" : ""}${number(r.difference)}`);
   hit(
     marks,
     (r) =>
@@ -120,6 +137,7 @@ export function monthlyDumbbell(
     select,
   );
 }
+export { countDumbbell as monthlyDumbbell };
 export function stacked(host, rows, title, select, selectedYear) {
   const { svg, width } = frame(host, 340, title, 540);
   const x = d3

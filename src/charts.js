@@ -1,5 +1,7 @@
 // GenAI-assisted. D3 owns scales, axes, SVG joins and keyboard/tap hit targets.
 import * as d3 from "d3";
+export const actionArrow =
+  '<svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>';
 export const number = (n) =>
   n === null || n === undefined
     ? "Unavailable"
@@ -13,6 +15,9 @@ export const escape = (value) =>
       ],
   );
 export const colors = ["#3454d1", "#08756e", "#78528b"];
+export function lineStyleKey(color = colors[0]) {
+  return `<p class="chart-key trend-line-key" aria-label="Line styles"><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6H30" fill="none" stroke="${escape(color)}" stroke-width="2"/></svg>Solid line: annual trend</span><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6H30" fill="none" stroke="${escape(color)}" stroke-width="2" stroke-dasharray="5 4"/></svg>Dashed line: recording rules changed</span></p>`;
+}
 export function chartInfo(id, label = "About this chart") {
   return `<button class="chart-info" data-context="${escape(id)}" aria-controls="inspector" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/></svg><span>${escape(label)}</span></button>`;
 }
@@ -174,7 +179,10 @@ export function lines(host, datasets, label, options = {}) {
   const interior = x
     .ticks(width < 400 ? 3 : 5)
     .filter(
-      (year) => x(year) - x(domain[0]) >= 40 && x(domain[1]) - x(year) >= 40,
+      (year) =>
+        Number.isInteger(year) &&
+        x(year) - x(domain[0]) >= 40 &&
+        x(domain[1]) - x(year) >= 40,
     );
   const ticks = [...new Set([domain[0], ...interior, domain[1]])].sort(
     (a, b) => a - b,
@@ -242,24 +250,26 @@ export function lines(host, datasets, label, options = {}) {
       .attr("stroke-width", 2)
       .attr("stroke-dasharray", i ? "6 3" : null)
       .attr("d", line);
-    if (boundaries.includes(2017))
+    for (const boundary of boundaries)
       svg
         .append("path")
-        .datum(full.filter((r) => [2016, 2017].includes(r.year)))
+        .datum(full.filter((r) => [boundary - 1, boundary].includes(r.year)))
         .attr("class", "recording-link")
+        .attr("data-break-year", boundary)
         .attr("fill", "none")
-      .attr("stroke", set.color || colors[i])
+        .attr("stroke", set.color || colors[i])
         .attr("stroke-width", 2)
         .attr("stroke-dasharray", "5 4")
         .attr("d", line);
-    // Omit left-edge markers only; retain their observations in paths and tables.
+    // Preserve the quiet endpoint default; individual charts can expose its marker.
     const points = svg
       .selectAll(`g.point-${i}`)
       .data(
         set.rows.filter(
           (r) =>
             r.total !== null &&
-            (options.selectLabel ||
+            (options.showFirstPoint ||
+              options.selectLabel ||
               r.year !== domain[0] ||
               domain[0] === domain[1]),
         ),
@@ -290,6 +300,7 @@ export function lines(host, datasets, label, options = {}) {
     );
     if (
       first &&
+      options.showFirstValue !== false &&
       domain[0] !== domain[1] &&
       !(options.sharedBaseline && i > 0)
     ) {
@@ -297,7 +308,7 @@ export function lines(host, datasets, label, options = {}) {
         .append("text")
         .attr("class", "endpoint-value")
         .attr("x", x(first.year) + 6)
-        .attr("y", Math.max(16, y(first.total) - 12))
+        .attr("y", Math.max(16, y(first.total) - 26))
         .attr("fill", set.color || colors[i])
         .attr("font-size", 11)
         .text(
